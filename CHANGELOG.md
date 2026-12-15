@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.5 — 2026-12-15
+
+### Fixed and polished
+- Moved status toasts above the toolbar (or below the outer composer when there is insufficient room), preventing the “Prompt improved” message from covering the prompt text.
+- Reworked completion feedback to use direct Web Animations API effects for a more reliable 650ms toolbar pulse and 550ms composer sweep.
+- Added a still periwinkle completion cue when reduced-motion is enabled, rather than suppressing all visual confirmation.
+- Kept temporary overlay cleanup and the 220ms replacement text entrance.
+
 ## 0.4.4 — 2026-12-15
 
 ### Polished
