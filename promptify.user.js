@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Promptify
 // @namespace    https://github.com/fable-makes/Promptify
-// @version      0.2.0
+// @version      0.2.1
 // @description  Improve prompts directly inside AI chat inputs.
 // @author       fable-makes
 // @match        http://*/*
@@ -20,7 +20,7 @@
 (() => {
   'use strict';
 
-  const VERSION = '0.2.0';
+  const VERSION = '0.2.1';
   const KEYS = {
     endpoint: 'promptify.endpoint',
     model: 'promptify.model',
@@ -462,7 +462,8 @@
       return;
     }
 
-    const original = readField(target).trim();
+    const originalValue = readField(target);
+    const original = originalValue.trim();
     if (!original) {
       showStatus('Write a prompt first');
       return;
@@ -487,7 +488,7 @@
     try {
       const rewritten = await requestRewrite(original, { apiKey, endpoint, model, mode });
       // Never overwrite a field changed while the request was running.
-      if (target.isConnected && readField(target).trim() === original) {
+      if (target.isConnected && readField(target) === originalValue) {
         writeField(target, rewritten);
         activateField(target);
         showStatus('Prompt improved');
