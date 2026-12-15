@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Promptify
 // @namespace    https://github.com/fable-makes/Promptify
-// @version      0.4.2
+// @version      0.4.3
 // @description  Improve prompts directly inside AI chat inputs.
 // @author       fable-makes
 // @match        http://*/*
@@ -31,7 +31,7 @@
 (() => {
   'use strict';
 
-  const VERSION = '0.4.2';
+  const VERSION = '0.4.3';
   const MAX_PROMPT_LENGTH = 100000;
   const MAX_RESPONSE_LENGTH = 100000;
   const MAX_HISTORY_STEPS = 25;
@@ -268,7 +268,7 @@
       '#improve:active:not(:disabled){transform:scale(.98);filter:brightness(.98);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 1px 4px rgba(67,79,151,.25);}',
       '#improve:disabled{opacity:1;cursor:wait;}',
       '.pf-action-icon{display:grid;place-items:center;width:14px;height:14px;flex:0 0 14px;}',
-      '.pf-spinner{display:none;width:14px;height:14px;flex:0 0 14px;border:1.6px solid rgba(255,255,255,.38);border-top-color:#fff;border-radius:50%;animation:pf-spin .72s linear infinite;}',
+      '.pf-spinner{display:none;width:14px;height:14px;flex:0 0 14px;border:2px solid rgba(255,255,255,.25);border-top-color:#FFFFFF;border-radius:50%;animation:pf-spin .72s linear infinite;}',
       '#toolbar.is-busy .pf-action-icon{display:none;}#toolbar.is-busy .pf-spinner{display:inline-block;}',
       '@keyframes pf-spin{to{transform:rotate(360deg);}}',
       '#toolbar.is-busy #improve{animation:pf-working 1.8s ease-in-out infinite;}',
@@ -287,7 +287,7 @@
       '.field{display:block;margin-top:15px;}.field>span:first-child{display:block;margin-bottom:6px;color:#a1a1aa;font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;}',
       '.field input{width:100%;height:36px;padding:0 10px;border:1px solid rgba(255,255,255,.08);border-radius:5px;outline:none;background:#121214;color:#f4f4f5;font:inherit;box-shadow:inset 0 1px 2px rgba(0,0,0,.4);transition:border-color .15s ease,box-shadow .15s ease;}',
       '.field input:focus{border-color:#6675e0;box-shadow:0 0 0 2px rgba(102,117,224,.16),inset 0 1px 2px rgba(0,0,0,.32);}',
-      '.pf-segmented{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:4px;border:1px solid rgba(255,255,255,.055);border-radius:11px;background:#111113;box-shadow:inset 0 1px 2px rgba(0,0,0,.42);}',
+      '.pf-segmented{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:5px;border:1px solid rgba(255,255,255,.055);border-radius:11px;background:#111113;box-shadow:inset 0 1px 2px rgba(0,0,0,.42);}',
       '.pf-mode-option{min-width:0;height:28px;padding:0 5px;border:1px solid transparent;border-radius:9999px;background:transparent;color:#85858f;font-size:11.5px;font-weight:500;white-space:nowrap;transition:background .15s ease,color .15s ease,border-color .15s ease,box-shadow .15s ease;}',
       '.pf-mode-option:hover{color:#e4e4e7;background:rgba(255,255,255,.035);}',
       '.pf-mode-option.is-active{background:#26262b;border-color:rgba(255,255,255,.07);color:#f4f4f5;box-shadow:inset 0 1px 0 rgba(255,255,255,.055),0 1px 2px rgba(0,0,0,.22);}',
@@ -411,7 +411,9 @@
       return;
     }
 
-    const gap = 8;
+    // Add 12px beyond the normal 8px gap because many host composers inset the
+    // editable node inside a larger bordered container. This clears that outer edge.
+    const gap = 20;
     toolbar.style.display = 'flex';
     const toolbarBounds = toolbar.getBoundingClientRect();
     const height = toolbarBounds.height || 46;
