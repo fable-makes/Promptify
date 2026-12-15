@@ -23,14 +23,15 @@ Use the accent sparingly for the main action, active editor outline, and meaning
 - Keep the primary **Supercharge prompt** action visually dominant.
 - Group Undo and Redo as simple icon buttons, without a nested bordered container.
 - Separate the primary action, history controls, and settings with fine vertical hairlines.
-- Use consistent 30px control heights and compact 6px corner radii.
+- Use a pill-shaped outer surface with 4px padding; keep the primary action pill-shaped and the history/settings controls circular at 28px.
 - Enabled history icons should remain clear; disabled icons should be muted but still legible.
-- Use SVG icons with a consistent stroke weight, optical alignment, and accessible labels/tooltips.
+- Use SVG icons with a consistent stroke weight, optical alignment, and accessible labels/tooltips. The primary action uses a tuning/sliders motif rather than a generic directional arrow.
+- Lock the primary action to a fixed width; during a rewrite, show a 14px CSS spinner and the concise label **Refining…**. Keep status feedback outside the toolbar's layout so its width never changes.
 - Keep the toolbar floating 8px above the visible editor edge whenever there is room.
 
 ## Active editor treatment
 
-The host editor should remain visually dominant. Use a single, fine 1px periwinkle outline with a small offset to identify the active field. Avoid thick rectangles and multiple stacked glow rings that compete with the website's own focus treatment.
+Do not apply an outline, class, shadow, or other visual treatment to the host editor. The host website's own focus styling should remain untouched. Promptify's external toolbar is the active-field indicator.
 
 ## Settings panel
 
@@ -38,8 +39,9 @@ The host editor should remain visually dominant. Use a single, fine 1px periwink
 - Separate the title/version row from the form with a hairline divider and deliberate bottom padding.
 - Keep field labels compact, uppercase, and tracked, around 10.5–11px.
 - Keep a clear 6px label-to-control gap and 14–16px between field groups.
-- Recess text inputs and selects against the panel surface, with a very subtle inner shadow.
-- Replace the native select arrow with a small aligned SVG chevron.
+- Recess text inputs against the panel surface, with a very subtle inner shadow.
+- Present all six rewrite styles in a compact, keyboard-accessible segmented selector on a near-black track, with a clearly raised active pill.
+- Separate the footer actions with a faint top border.
 - Keep the API key masked by default, with an optional accessible reveal control.
 - Keep Close and Save buttons the same height and proportion; Save shares the toolbar's periwinkle material and top-edge highlight.
 - Maintain at least an 8px gap between the panel and toolbar.
@@ -57,7 +59,8 @@ Prefer a matte background with a translucent 1px white border, a subtle inset to
 - Toolbar and settings panel enter with a 150ms fade and 4px vertical settle.
 - Hover feedback should brighten controls and add a small local surface lift.
 - Press feedback should feel tactile but brief (a small scale or vertical settle).
-- During prompt rewriting, keep the primary action width stable and use a very subtle periwinkle processing pulse.
+- During prompt rewriting, keep the primary action width stable and use a 14px spinner beside **Refining…**; do not add a second loading message beside the settings control.
+- Show success and error feedback in a separate toast so the toolbar never expands or shifts.
 - Respect `prefers-reduced-motion` and remove non-essential animation for users who request it.
 
 ## Avoid
