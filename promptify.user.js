@@ -61,6 +61,11 @@
     mode: 'Balanced'
   };
   const MODES = ['Balanced', 'Detailed', 'Concise', 'Professional', 'Technical', 'Creative'];
+
+  /**
+   * @typedef {{before: string, after: string}} UndoEntry
+   * @typedef {{endpoint: string, model: string, apiKey: string, mode: string}} ProviderSettings
+   */
   const EDITABLE_SELECTOR = [
     'textarea',
     'input[type="text"]',
@@ -117,6 +122,7 @@
 
   // Intersect the editor bounds with every clipping ancestor and the viewport.
   // This prevents the toolbar attaching to an off-screen part of an oversized editor.
+  /** @param {HTMLElement} element @returns {{left:number, top:number, right:number, bottom:number}|null} */
   const getVisibleRect = (element) => {
     if (!(element instanceof HTMLElement) || !element.isConnected) return null;
 
@@ -174,6 +180,7 @@
 
   const isVisible = (element) => Boolean(getVisibleRect(element));
 
+  /** @param {HTMLElement} element @returns {string} */
   const readField = (element) => {
     if (!element) return '';
     if (isTextControl(element)) return element.value;
@@ -192,6 +199,7 @@
   };
 
   // Native setters support React-controlled fields; contenteditable uses the browser edit command.
+  /** @param {HTMLElement} element @param {string} value */
   const writeField = (element, value) => {
     if (!element || !element.isConnected) throw new Error('The prompt field is no longer available.');
     element.focus();
@@ -555,6 +563,7 @@
     ];
   };
 
+  /** @param {string} prompt @param {ProviderSettings} settings */
   const requestRewrite = (prompt, settings) => new Promise((resolve, reject) => {
     if (typeof prompt !== 'string' || !prompt.trim() || prompt.length > MAX_PROMPT_LENGTH) {
       reject(new Error('The prompt is empty or exceeds the 100,000 character limit.'));
@@ -634,6 +643,7 @@
     return readField(field) === stack[stack.length - 1].after;
   };
 
+  /** @param {HTMLElement} field @param {string} before @param {string} after */
   const recordPromptifyChange = (field, before, after) => {
     if (before === after) return;
     const stack = getUndoStack(field);
