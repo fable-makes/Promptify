@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.3 — 2026-12-15
+
+### Polished
+- Increased toolbar clearance by 12px (20px from the detected editable element) to account for host composer chrome and prevent overlap with the outer input border.
+- Added balanced 5px inner padding and 6px row/column gutters to the six-style segmented selector.
+- Sharpened the 14px refining spinner with a 2px white-tinted ring and a pure-white leading arc.
+
 ## 0.4.2 — 2026-12-15
 
 ### Refined
