@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Promptify
 // @namespace    https://github.com/fable-makes/Promptify
-// @version      0.2.1
+// @version      0.3.0
 // @description  Improve prompts directly inside AI chat inputs.
 // @author       fable-makes
 // @match        http://*/*
@@ -11,7 +11,18 @@
 // @grant        GM_setValue
 // @grant        GM_xmlhttpRequest
 // @grant        GM_registerMenuCommand
-// @connect      *
+// @connect      openrouter.ai
+// @connect      api.openai.com
+// @connect      generativelanguage.googleapis.com
+// @connect      api.groq.com
+// @connect      api.deepseek.com
+// @connect      api.together.xyz
+// @connect      api.mistral.ai
+// @connect      api.fireworks.ai
+// @connect      api.anthropic.com
+// @connect      api.cerebras.ai
+// @connect      localhost
+// @connect      127.0.0.1
 // @updateURL    https://raw.githubusercontent.com/fable-makes/Promptify/main/promptify.user.js
 // @downloadURL  https://raw.githubusercontent.com/fable-makes/Promptify/main/promptify.user.js
 // @supportURL   https://github.com/fable-makes/Promptify/issues
@@ -20,7 +31,25 @@
 (() => {
   'use strict';
 
-  const VERSION = '0.2.1';
+  const VERSION = '0.3.0';
+  const MAX_PROMPT_LENGTH = 100000;
+  const MAX_RESPONSE_LENGTH = 100000;
+  const MAX_HISTORY_STEPS = 25;
+  const ALLOWED_API_HOSTS = new Set([
+    'openrouter.ai',
+    'api.openai.com',
+    'generativelanguage.googleapis.com',
+    'api.groq.com',
+    'api.deepseek.com',
+    'api.together.xyz',
+    'api.mistral.ai',
+    'api.fireworks.ai',
+    'api.anthropic.com',
+    'api.cerebras.ai',
+    'localhost',
+    '127.0.0.1',
+    '[::1]'
+  ]);
   const KEYS = {
     endpoint: 'promptify.endpoint',
     model: 'promptify.model',
@@ -46,10 +75,12 @@
   let shadow = null;
   let toolbar = null;
   let panel = null;
-  let pageStyle = null;
   let activeField = null;
   let busy = false;
   let statusTimer = null;
+  let positionFrame = 0;
+  let resizeObserver = null;
+  const undoHistory = new WeakMap();
 
   const storageGet = async (key, fallback = '') => {
     try {
@@ -85,13 +116,64 @@
       element.hasAttribute('data-lexical-editor');
   };
 
-  const isVisible = (element) => {
-    if (!(element instanceof HTMLElement) || !element.isConnected) return false;
-    const rect = element.getBoundingClientRect();
-    const style = getComputedStyle(element);
-    return rect.width > 80 && rect.height > 18 && style.display !== 'none' &&
-      style.visibility !== 'hidden' && Number(style.opacity) !== 0;
+  // Intersect the editor bounds with every clipping ancestor and the viewport.
+  // This prevents the toolbar attaching to an off-screen part of an oversized editor.
+  const getVisibleRect = (element) => {
+    if (!(element instanceof HTMLElement) || !element.isConnected) return null;
+
+    const elementStyle = getComputedStyle(element);
+    if (elementStyle.display === 'none' || elementStyle.visibility === 'hidden' ||
+        Number(elementStyle.opacity) === 0) return null;
+
+    const bounds = element.getBoundingClientRect();
+    const visible = {
+      left: bounds.left,
+      top: bounds.top,
+      right: bounds.right,
+      bottom: bounds.bottom
+    };
+
+    for (let ancestor = element.parentElement; ancestor; ancestor = ancestor.parentElement) {
+      const style = getComputedStyle(ancestor);
+      if (style.display === 'none' || style.visibility === 'hidden' ||
+          Number(style.opacity) === 0) return null;
+
+      if (ancestor === document.documentElement) continue;
+
+      const clipsX = style.overflowX !== 'visible';
+      const clipsY = style.overflowY !== 'visible';
+      if (!clipsX && !clipsY) continue;
+
+      // client* excludes the ancestor border and gives a closer approximation
+      // of the area available to descendants than its outer bounding box.
+      const rect = ancestor.getBoundingClientRect();
+      const clipLeft = rect.left + ancestor.clientLeft;
+      const clipTop = rect.top + ancestor.clientTop;
+      const clipRight = clipLeft + ancestor.clientWidth;
+      const clipBottom = clipTop + ancestor.clientHeight;
+
+      if (clipsX) {
+        visible.left = Math.max(visible.left, clipLeft);
+        visible.right = Math.min(visible.right, clipRight);
+      }
+      if (clipsY) {
+        visible.top = Math.max(visible.top, clipTop);
+        visible.bottom = Math.min(visible.bottom, clipBottom);
+      }
+
+      if (visible.right <= visible.left || visible.bottom <= visible.top) return null;
+    }
+
+    visible.left = Math.max(0, visible.left);
+    visible.top = Math.max(0, visible.top);
+    visible.right = Math.min(window.innerWidth, visible.right);
+    visible.bottom = Math.min(window.innerHeight, visible.bottom);
+
+    if (visible.right - visible.left < 60 || visible.bottom - visible.top < 18) return null;
+    return visible;
   };
+
+  const isVisible = (element) => Boolean(getVisibleRect(element));
 
   const readField = (element) => {
     if (!element) return '';
@@ -160,7 +242,7 @@
     if (host) return;
 
     // This small page-level rule is the only styling applied to host-page elements.
-    pageStyle = document.createElement('style');
+    const pageStyle = document.createElement('style');
     pageStyle.id = 'promptify-page-style';
     pageStyle.textContent = '.promptify-active{outline:2px solid #7185df!important;outline-offset:2px!important;box-shadow:0 0 0 3px rgba(113,133,223,.12)!important;}';
     document.documentElement.appendChild(pageStyle);
@@ -248,20 +330,59 @@
   };
 
   const positionToolbar = () => {
-    if (!activeField || !toolbar || !isVisible(activeField)) {
-      if (toolbar) toolbar.style.display = 'none';
+    if (!activeField || !toolbar) return;
+    const rect = getVisibleRect(activeField);
+    if (!rect) {
+      toolbar.style.display = 'none';
       return;
     }
-    const rect = activeField.getBoundingClientRect();
+
     const height = 40;
+    const gap = 8;
     toolbar.style.display = 'flex';
     const width = toolbar.getBoundingClientRect().width || 230;
     const left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8));
-    let top = rect.top - height - 8;
-    if (top < 8) top = rect.bottom + 8;
+
+    // Anchor to the visible intersection, not the editor's potentially clipped full bounds.
+    const roomAbove = rect.top >= height + gap + 8;
+    let top = roomAbove ? rect.top - height - gap : rect.bottom + gap;
+    if (top + height > window.innerHeight - 8) {
+      top = Math.max(8, rect.top - height - gap);
+    }
     top = Math.max(8, Math.min(top, window.innerHeight - height - 8));
+
     toolbar.style.left = left + 'px';
     toolbar.style.top = top + 'px';
+  };
+
+  // Coalesce multiple input/scroll/resize notifications into one layout read per frame.
+  const schedulePosition = () => {
+    if (positionFrame || !activeField) return;
+    positionFrame = window.requestAnimationFrame(() => {
+      positionFrame = 0;
+      if (!activeField || !activeField.isConnected) {
+        deactivate();
+        return;
+      }
+      positionToolbar();
+      if (panel?.style.display === 'block' && toolbar?.style.display !== 'none') {
+        positionPanel();
+      }
+    });
+  };
+
+  const observeActiveLayout = () => {
+    if (!resizeObserver || !activeField) return;
+    resizeObserver.disconnect();
+
+    // Watch the editor and a few nearby layout containers, not the whole document.
+    let node = activeField;
+    let depth = 0;
+    while (node && node !== document.body && node !== document.documentElement && depth < 4) {
+      resizeObserver.observe(node);
+      node = node.parentElement;
+      depth += 1;
+    }
   };
 
   const activateField = (element) => {
@@ -269,25 +390,53 @@
     if (activeField && activeField !== element) activeField.classList.remove('promptify-active');
     activeField = element;
     element.classList.add('promptify-active');
-    positionToolbar();
+    observeActiveLayout();
+    schedulePosition();
   };
 
   const deactivate = () => {
     activeField?.classList.remove('promptify-active');
     activeField = null;
+    resizeObserver?.disconnect();
     if (toolbar) toolbar.style.display = 'none';
     if (panel) panel.style.display = 'none';
   };
 
   const validateEndpoint = (value) => {
+    if (typeof value !== 'string' || value.length > 2048) {
+      throw new Error('Enter a valid API endpoint URL.');
+    }
+
     let url;
     try { url = new URL(value); }
     catch { throw new Error('Enter a valid API endpoint URL.'); }
+
     const local = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
     if (url.protocol !== 'https:' && !(local && url.protocol === 'http:')) {
-      throw new Error('Use an HTTPS endpoint (HTTP is allowed for localhost only).');
+      throw new Error('Use HTTPS (HTTP is permitted only for localhost).');
+    }
+    if (url.username || url.password || url.hash) {
+      throw new Error('Endpoint URLs cannot contain credentials or a fragment.');
+    }
+    if (!ALLOWED_API_HOSTS.has(url.hostname)) {
+      throw new Error('This API host is not enabled. See README.md for supported hosts and custom-provider setup.');
     }
     return url.toString();
+  };
+
+  const validateModel = (value) => {
+    if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$/.test(value)) {
+      throw new Error('Enter a valid model ID (letters, numbers, dots, slashes, colons, underscores or hyphens).');
+    }
+    return value;
+  };
+
+  const validateApiKey = (value) => {
+    if (typeof value !== 'string' || value.length < 8 || value.length > 2048 ||
+        /[\u0000-\u001f\u007f]/.test(value)) {
+      throw new Error('Enter a valid API key.');
+    }
+    return value;
   };
 
   const loadSettingsIntoPanel = async () => {
@@ -341,16 +490,15 @@
       return;
     }
 
-    const model = modelInput.value.trim();
-    const apiKey = keyInput.value.trim();
-    if (!apiKey) {
-      showStatus('Add an API key before saving', 4500);
-      keyInput.focus();
-      return;
-    }
-    if (!model) {
-      showStatus('Enter a model name', 4500);
-      modelInput.focus();
+    let model;
+    let apiKey;
+    try {
+      model = validateModel(modelInput.value.trim());
+      apiKey = validateApiKey(keyInput.value.trim());
+    } catch (error) {
+      showStatus(error.message, 5000);
+      if (!modelInput.value.trim()) modelInput.focus();
+      else keyInput.focus();
       return;
     }
 
@@ -406,22 +554,46 @@
   };
 
   const requestRewrite = (prompt, settings) => new Promise((resolve, reject) => {
+    if (typeof prompt !== 'string' || !prompt.trim() || prompt.length > MAX_PROMPT_LENGTH) {
+      reject(new Error('The prompt is empty or exceeds the 100,000 character limit.'));
+      return;
+    }
+
+    let endpoint;
+    let model;
+    let apiKey;
+    try {
+      endpoint = validateEndpoint(settings.endpoint);
+      model = validateModel(settings.model);
+      apiKey = validateApiKey(settings.apiKey);
+    } catch (error) {
+      reject(error);
+      return;
+    }
+
     const payload = {
-      model: settings.model,
+      model,
       temperature: 0.45,
       messages: buildMessages(prompt, settings.mode)
     };
 
     GM_xmlhttpRequest({
       method: 'POST',
-      url: settings.endpoint,
+      url: endpoint,
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': 'Bearer ' + settings.apiKey
+        'Authorization': 'Bearer ' + apiKey,
+        ...(new URL(endpoint).hostname === 'openrouter.ai'
+          ? { 'HTTP-Referer': 'https://github.com/fable-makes/Promptify', 'X-Title': 'Promptify' }
+          : {})
       },
       data: JSON.stringify(payload),
       timeout: 60000,
       onload: (response) => {
+        if (typeof response.responseText !== 'string' || response.responseText.length > 2000000) {
+          reject(new Error('The provider response was too large to process.'));
+          return;
+        }
         let data;
         try { data = JSON.parse(response.responseText || '{}'); }
         catch {
@@ -440,12 +612,53 @@
           reject(new Error('The provider returned an empty rewrite. Check the model and endpoint.'));
           return;
         }
+        if (result.length > MAX_RESPONSE_LENGTH) {
+          reject(new Error('The rewrite was too long to insert safely.'));
+          return;
+        }
         resolve(result);
       },
       onerror: () => reject(new Error('Could not connect to the provider. Check the endpoint and try again.')),
       ontimeout: () => reject(new Error('The request timed out. Please try again.'))
     });
   });
+
+  const getUndoStack = (field) => undoHistory.get(field) || [];
+
+  const canUndoPromptifyChange = (field) => {
+    const stack = getUndoStack(field);
+    if (!stack.length || !field?.isConnected) return false;
+    return readField(field) === stack[stack.length - 1].after;
+  };
+
+  const recordPromptifyChange = (field, before, after) => {
+    if (before === after) return;
+    const stack = getUndoStack(field);
+    stack.push({ before, after });
+    if (stack.length > MAX_HISTORY_STEPS) stack.splice(0, stack.length - MAX_HISTORY_STEPS);
+    undoHistory.set(field, stack);
+  };
+
+  const undoPromptifyChange = (field) => {
+    const stack = getUndoStack(field);
+    const entry = stack[stack.length - 1];
+    if (!entry || !field?.isConnected || readField(field) !== entry.after) return false;
+
+    // Pop only after the replacement succeeds, so a failed editor update remains undoable.
+    try {
+      writeField(field, entry.before);
+      stack.pop();
+      undoHistory.set(field, stack);
+      activateField(field);
+      showStatus('Promptify change undone');
+      schedulePosition();
+      return true;
+    } catch (error) {
+      console.error('[Promptify] Undo failed:', error);
+      showStatus('Could not undo this change', 5000);
+      return false;
+    }
+  };
 
   const setBusy = (value) => {
     busy = value;
@@ -466,6 +679,10 @@
     const original = originalValue.trim();
     if (!original) {
       showStatus('Write a prompt first');
+      return;
+    }
+    if (original.length > MAX_PROMPT_LENGTH) {
+      showStatus('Prompt exceeds the 100,000 character limit', 5000);
       return;
     }
 
@@ -490,6 +707,8 @@
       // Never overwrite a field changed while the request was running.
       if (target.isConnected && readField(target) === originalValue) {
         writeField(target, rewritten);
+        const appliedValue = readField(target);
+        recordPromptifyChange(target, originalValue, appliedValue);
         activateField(target);
         showStatus('Prompt improved');
       } else {
@@ -517,27 +736,64 @@
   };
 
   const onKeyDown = (event) => {
-    if ((event.altKey || event.ctrlKey) && event.shiftKey && event.key.toLowerCase() === 'p') {
+    if (isPromptifyEvent(event)) return;
+
+    const isUndoShortcut = (event.ctrlKey || event.metaKey) &&
+      !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'z';
+
+    if (isUndoShortcut) {
+      const field = getPathElement(event);
+      // Only claim the shortcut when the current value is exactly the last
+      // Promptify result. Otherwise the website's normal editor undo is untouched.
+      if (field && field === activeField && canUndoPromptifyChange(field)) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        undoPromptifyChange(field);
+        return;
+      }
+    }
+
+    if ((event.altKey || event.ctrlKey || event.metaKey) &&
+        event.shiftKey && event.key.toLowerCase() === 'p') {
       event.preventDefault();
       toggleSettings();
     }
     if (event.key === 'Escape' && panel.style.display === 'block') panel.style.display = 'none';
   };
 
+  const onEditorChange = (event) => {
+    const field = getPathElement(event);
+    if (field && field === activeField) schedulePosition();
+  };
+
+  const onSelectionChange = () => {
+    if (!activeField || !document.activeElement) return;
+    const selection = document.getSelection();
+    if (selection?.anchorNode && activeField.contains(selection.anchorNode)) schedulePosition();
+  };
+
   const startObservers = () => {
     document.addEventListener('focusin', onFocusIn, true);
     document.addEventListener('pointerdown', onPointerDown, true);
     document.addEventListener('keydown', onKeyDown, true);
-    window.addEventListener('scroll', positionToolbar, true);
-    window.addEventListener('resize', () => {
-      positionToolbar();
-      if (panel.style.display === 'block') positionPanel();
-    });
 
-    const observer = new MutationObserver(() => {
-      if (activeField && !activeField.isConnected) deactivate();
-    });
-    observer.observe(document.documentElement, { childList: true, subtree: true });
+    // Text growth, editor internal scrolling and framework-driven layout changes
+    // can move the field without a window scroll or resize.
+    document.addEventListener('input', onEditorChange, true);
+    document.addEventListener('keyup', onEditorChange, true);
+    document.addEventListener('compositionend', onEditorChange, true);
+    document.addEventListener('selectionchange', onSelectionChange, true);
+
+    window.addEventListener('scroll', schedulePosition, true);
+    window.addEventListener('resize', schedulePosition);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('scroll', schedulePosition);
+      window.visualViewport.addEventListener('resize', schedulePosition);
+    }
+
+    if (typeof ResizeObserver === 'function') {
+      resizeObserver = new ResizeObserver(schedulePosition);
+    }
   };
 
   const init = () => {
