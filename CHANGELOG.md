@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.2 — 2026-12-15
+
+### Refined
+- Removed all Promptify styling from host editors; the floating toolbar now provides active-field context without an outline clash.
+- Rebuilt the toolbar with a pill-shaped surface, pill primary action, and circular 28px icon controls.
+- Replaced the generic arrow with a tuning/sliders icon and added a fixed-width **Refining…** state with a 14px CSS spinner.
+- Moved status messages into a separate toast so toolbar dimensions remain stable.
+- Replaced the rewrite-style dropdown with a keyboard-accessible six-style segmented selector.
+- Added a subtle separator above the settings footer.
+
 ## 0.4.1 — 2026-12-15
 
 ### Refined
