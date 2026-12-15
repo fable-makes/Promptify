@@ -2,7 +2,7 @@
 
 **A tool to supercharge your prompts.**
 
-Promptify is a lightweight Tampermonkey userscript that works alongside AI chat websites. It detects the prompt field you're using, highlights it, and adds a contextual **Supercharge prompt** action.
+Promptify is a lightweight Tampermonkey userscript that works alongside AI chat websites. It detects the prompt field you're using and adds a contextual **Supercharge prompt** toolbar without altering the host website's editor styling.
 
 ## Current features
 
