@@ -27,7 +27,7 @@ Use the accent sparingly for the primary action and meaningful interaction state
 - Enabled history icons should remain clear; disabled icons should be muted but still legible.
 - Use SVG icons with a consistent stroke weight, optical alignment, and accessible labels/tooltips. The primary action uses a tuning/sliders motif rather than a generic directional arrow.
 - Lock the primary action to a fixed width; during a rewrite, show a 14px CSS spinner and the concise label **Refining…**. Keep status feedback outside the toolbar's layout so its width never changes.
-- Keep the toolbar floating 8px above the visible editor edge whenever there is room.
+- Position the toolbar with an 8px base gap plus a 12px clearance allowance for editable nodes inset inside larger host composer containers; aim for a visible 6–8px gap from the outer composer border.
 
 ## Active editor treatment
 
@@ -40,7 +40,7 @@ Do not apply an outline, class, shadow, or other visual treatment to the host ed
 - Keep field labels compact, uppercase, and tracked, around 10.5–11px.
 - Keep a clear 6px label-to-control gap and 14–16px between field groups.
 - Recess text inputs against the panel surface, with a very subtle inner shadow.
-- Present all six rewrite styles in a compact, keyboard-accessible segmented selector on a near-black track, with a clearly raised active pill.
+- Present all six rewrite styles in a compact, keyboard-accessible segmented selector on a near-black track, with 5px inner padding, 6px row/column gutters, and a clearly raised active pill.
 - Separate the footer actions with a faint top border.
 - Keep the API key masked by default, with an optional accessible reveal control.
 - Keep Close and Save buttons the same height and proportion; Save shares the toolbar's periwinkle material and top-edge highlight.
@@ -59,7 +59,7 @@ Prefer a matte background with a translucent 1px white border, a subtle inset to
 - Toolbar and settings panel enter with a 150ms fade and 4px vertical settle.
 - Hover feedback should brighten controls and add a small local surface lift.
 - Press feedback should feel tactile but brief (a small scale or vertical settle).
-- During prompt rewriting, keep the primary action width stable and use a 14px spinner beside **Refining…**; do not add a second loading message beside the settings control.
+- During prompt rewriting, keep the primary action width stable and use a crisp 14px spinner with a 2px ring and white leading arc beside **Refining…**; do not add a second loading message beside the settings control.
 - Show success and error feedback in a separate toast so the toolbar never expands or shifts.
 - Respect `prefers-reduced-motion` and remove non-essential animation for users who request it.
 
