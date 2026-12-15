@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.1 — 2026-12-15
+
+### Refined
+- Simplified toolbar grouping with hairline separators and no nested history container.
+- Improved disabled history icon contrast.
+- Softened the active editor treatment to a single 1px outline.
+- Increased toolbar/panel surface separation with a translucent border, top-edge highlight, and deeper shadow.
+- Added settings header separation, micro-label typography, recessed form controls, and a custom select chevron.
+- Added an API-key show/hide control.
+- Added a subtle processing-state accent pulse and refined footer buttons.
+
+
 ## 0.4.0 — 2026-12-15
 
 ### Added
