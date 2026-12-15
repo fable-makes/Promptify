@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Promptify
 // @namespace    https://github.com/fable-makes/Promptify
-// @version      0.4.3
+// @version      0.4.4
 // @description  Improve prompts directly inside AI chat inputs.
 // @author       fable-makes
 // @match        http://*/*
@@ -31,7 +31,7 @@
 (() => {
   'use strict';
 
-  const VERSION = '0.4.3';
+  const VERSION = '0.4.4';
   const MAX_PROMPT_LENGTH = 100000;
   const MAX_RESPONSE_LENGTH = 100000;
   const MAX_HISTORY_STEPS = 25;
@@ -83,6 +83,9 @@
   let activeField = null;
   let busy = false;
   let statusTimer = null;
+  let sweepOverlay = null;
+  let sweepCleanupTimer = null;
+  let toolbarPulseTimer = null;
   let positionFrame = 0;
   let resizeObserver = null;
   const undoHistory = new WeakMap();
@@ -181,6 +184,54 @@
 
   const isVisible = (element) => Boolean(getVisibleRect(element));
 
+  // Use the nearest rounded ancestor that visibly frames the editor as its composer.
+  // This keeps the toolbar aligned to the outer prompt surface, not an inset text node.
+  const getComposerContainer = (element) => {
+    if (!(element instanceof HTMLElement)) return element;
+    const fieldRect = element.getBoundingClientRect();
+    let ancestor = element.parentElement;
+    let depth = 0;
+
+    while (ancestor && ancestor !== document.body && ancestor !== document.documentElement && depth < 7) {
+      const bounds = ancestor.getBoundingClientRect();
+      const style = getComputedStyle(ancestor);
+      const radii = [
+        style.borderTopLeftRadius,
+        style.borderTopRightRadius,
+        style.borderBottomRightRadius,
+        style.borderBottomLeftRadius
+      ].map((value) => Number.parseFloat(value) || 0);
+      const isRounded = radii.some((radius) => radius >= 16);
+      const containsField = bounds.left <= fieldRect.left + 1 &&
+        bounds.top <= fieldRect.top + 1 &&
+        bounds.right >= fieldRect.right - 1 &&
+        bounds.bottom >= fieldRect.bottom - 1;
+      const addsComposerSpace = bounds.width >= fieldRect.width + 12 &&
+        bounds.height >= fieldRect.height + 6;
+
+      if (isRounded && containsField && addsComposerSpace &&
+          bounds.width < window.innerWidth * 1.02) {
+        return ancestor;
+      }
+      ancestor = ancestor.parentElement;
+      depth += 1;
+    }
+
+    return element;
+  };
+
+  // Web Animations avoids adding or leaving inline styles on the host editor.
+  const animateTextEntrance = (element) => {
+    if (!element || typeof element.animate !== 'function') return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    try {
+      element.animate(
+        [{ opacity: 0.4 }, { opacity: 1 }],
+        { duration: 220, easing: 'ease-out', fill: 'none' }
+      );
+    } catch { /* The text replacement itself should not depend on animation support. */ }
+  };
+
   /** @param {HTMLElement} element @returns {string} */
   const readField = (element) => {
     if (!element) return '';
@@ -214,6 +265,7 @@
       else element.value = value;
       try { element.setSelectionRange(value.length, value.length); } catch { /* unsupported input type */ }
       dispatchInput(element, value);
+      animateTextEntrance(element);
       return;
     }
 
@@ -231,6 +283,7 @@
       element.replaceChildren(element.ownerDocument.createTextNode(value));
       dispatchInput(element, value);
     }
+    animateTextEntrance(element);
   };
 
   const getPathElement = (event) => {
@@ -262,6 +315,12 @@
       '#toolbar,#panel{--pf-bg:#18181b;--pf-raised:#202024;--pf-border:rgba(255,255,255,.09);--pf-text:#f4f4f5;--pf-muted:#a1a1aa;--pf-accent:#6675dc;color:var(--pf-text);font-family:Inter,"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:12.5px;line-height:1.45;letter-spacing:0;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;}',
       '#toolbar{position:fixed;z-index:2;display:none;align-items:center;gap:5px;min-height:40px;padding:4px;pointer-events:auto;background:rgba(24,24,27,.97);border:1px solid rgba(255,255,255,.1);border-radius:9999px;box-shadow:0 8px 24px -4px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.09);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);animation:pf-enter .15s cubic-bezier(.16,1,.3,1) both;}',
       '@keyframes pf-enter{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}',
+      '#toolbar.is-complete{animation:pf-toolbar-complete 650ms ease-out both;}',
+      '@keyframes pf-toolbar-complete{0%,100%{border-color:rgba(255,255,255,.1);box-shadow:0 8px 24px -4px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.09);}18%,42%{border-color:rgba(102,117,224,.75);box-shadow:0 0 18px rgba(102,117,224,.35),0 8px 24px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.09);}}',
+      '.pf-sweep-overlay{position:fixed;z-index:1;overflow:hidden;pointer-events:none;animation:pf-sweep-frame 650ms ease-out both;will-change:opacity,box-shadow;}',
+      '.pf-sweep-overlay::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 0%,rgba(102,117,224,.14) 50%,transparent 100%);transform:translateX(-105%);animation:pf-sweep-light 550ms ease-out both;}',
+      '@keyframes pf-sweep-light{0%{transform:translateX(-105%);opacity:0;}12%{opacity:1;}100%{transform:translateX(105%);opacity:0;}}',
+      '@keyframes pf-sweep-frame{0%,100%{opacity:0;box-shadow:inset 0 0 0 1px rgba(102,117,224,0);}12%,40%{opacity:1;box-shadow:inset 0 0 0 1px rgba(102,117,224,.45);}}',
       'button{font:inherit;cursor:pointer;}',
       '#improve{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:172px;min-width:172px;max-width:172px;height:30px;flex:0 0 172px;padding:0 10px;border:1px solid rgba(255,255,255,.12);border-radius:9999px;background:linear-gradient(180deg,#7080EB 0%,#5867D6 100%);color:#fff;font-size:12.5px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 2px 8px rgba(92,107,192,.35);transition:filter .16s ease,box-shadow .18s ease,transform .16s ease;}',
       '#improve:hover:not(:disabled){filter:brightness(1.055);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 3px 11px rgba(92,107,192,.38);}',
@@ -403,6 +462,54 @@
     }
   };
 
+  const playCompletionFeedback = (field) => {
+    if (!field?.isConnected || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      return;
+    }
+
+    if (toolbar) {
+      clearTimeout(toolbarPulseTimer);
+      toolbar.classList.remove('is-complete');
+      // Restart the pulse when consecutive edits happen quickly.
+      void toolbar.offsetWidth;
+      toolbar.classList.add('is-complete');
+      toolbarPulseTimer = setTimeout(() => {
+        toolbar.classList.remove('is-complete');
+        toolbarPulseTimer = null;
+      }, 700);
+    }
+
+    if (!shadow) return;
+    if (sweepOverlay) sweepOverlay.remove();
+    clearTimeout(sweepCleanupTimer);
+
+    const container = getComposerContainer(field);
+    const bounds = getVisibleRect(container) || container.getBoundingClientRect();
+    const computed = getComputedStyle(container);
+    const overlay = document.createElement('div');
+    overlay.className = 'pf-sweep-overlay';
+    overlay.style.left = bounds.left + 'px';
+    overlay.style.top = bounds.top + 'px';
+    overlay.style.width = Math.max(0, bounds.right - bounds.left) + 'px';
+    overlay.style.height = Math.max(0, bounds.bottom - bounds.top) + 'px';
+    // Copy only the computed corner shape to the temporary overlay; no host styles are changed.
+    overlay.style.borderRadius = computed.borderRadius || 'inherit';
+    shadow.appendChild(overlay);
+    sweepOverlay = overlay;
+
+    const cleanup = () => {
+      if (sweepOverlay === overlay) sweepOverlay = null;
+      overlay.remove();
+      clearTimeout(sweepCleanupTimer);
+      sweepCleanupTimer = null;
+    };
+    overlay.addEventListener('animationend', (event) => {
+      if (event.target === overlay && event.animationName === 'pf-sweep-frame') cleanup();
+    });
+    // Fallback cleanup covers browsers that do not dispatch animationend.
+    sweepCleanupTimer = setTimeout(cleanup, 720);
+  };
+
   const positionToolbar = () => {
     if (!activeField || !toolbar) return;
     const rect = getVisibleRect(activeField);
@@ -418,9 +525,14 @@
     const toolbarBounds = toolbar.getBoundingClientRect();
     const height = toolbarBounds.height || 46;
     const width = toolbarBounds.width || 230;
-    const left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8));
+    const composer = getComposerContainer(activeField);
+    const composerRect = getVisibleRect(composer) || rect;
+    // Flush-left to the rounded prompt container with a small optical inset.
+    // This avoids centering the toolbar over ChatGPT's centred composer disclaimer.
+    const left = Math.max(8, Math.min(composerRect.left + 8, window.innerWidth - width - 8));
 
-    // Anchor to the visible intersection, not the editor's potentially clipped full bounds.
+    // Keep vertical placement tied to the visible editor; the 20px clearance compensates
+    // for editable nodes inset inside the outer composer without pushing the toolbar higher.
     const roomAbove = rect.top >= height + gap + 8;
     let top = roomAbove ? rect.top - height - gap : rect.bottom + gap;
     if (top + height > window.innerHeight - 8) {
@@ -823,6 +935,7 @@
       if (history.redo.length > MAX_HISTORY_STEPS) history.redo.shift();
       activateField(field);
       updateHistoryControls();
+      playCompletionFeedback(field);
       showStatus('Prompt change undone');
       schedulePosition();
       return true;
@@ -852,6 +965,7 @@
       if (history.undo.length > MAX_HISTORY_STEPS) history.undo.shift();
       activateField(field);
       updateHistoryControls();
+      playCompletionFeedback(field);
       showStatus('Prompt change redone');
       schedulePosition();
       return true;
@@ -914,6 +1028,7 @@
         const appliedValue = readField(target);
         recordPromptifyChange(target, originalValue, appliedValue);
         activateField(target);
+        playCompletionFeedback(target);
         showStatus('Prompt improved');
       } else {
         showStatus('Your text changed; rewrite not inserted');
