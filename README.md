@@ -12,7 +12,7 @@ Promptify is a lightweight Tampermonkey userscript that works alongside AI chat 
 - Supports configurable OpenAI-compatible chat-completions APIs, including OpenRouter.
 - Provides dedicated **Undo** and **Redo** buttons with up to 25 Promptify history steps per editor.
 - Uses a pill-shaped floating toolbar, circular icon controls, a fixed-width refining action, and a separate status toast.
-- Adds a restrained periwinkle completion sweep and text entrance after rewrites, Undo, and Redo.
+- Shows a continuous, subtle periwinkle shimmer over the prompt while a rewrite is processing, then transitions it into a more visible completion sweep and text entrance after rewrites, Undo, and Redo.
 - Places success/error status messages above the toolbar so they do not cover the prompt field.
 - Offers six rewrite styles in a keyboard-accessible segmented selector.
 - Keeps keyboard shortcuts as optional conveniences; the visible history buttons work independently.
