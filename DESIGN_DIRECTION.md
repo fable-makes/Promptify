@@ -1,42 +1,51 @@
-# Promptify — design direction
+# Promptify — interface design direction
 
-This document captures the intended visual direction for the interface phase. The current userscript UI is intentionally functional and temporary; do not spend time polishing it before the core behaviour is proven.
+The current interface is a first visual implementation of the Polydex-inspired direction. Keep future refinements consistent with these principles.
 
-## Reference
+## Overall feel
 
-Aim for the clean, modern, utility-first creative-software feel described in the Polydex reference:
-
-- Professional and technical, but not sterile or overly corporate.
-- Designed for people who work with creative and technical tools.
-- Dense enough to be useful, with clear hierarchy and plenty of breathing room.
-- Subtle, deliberate use of colour rather than decorative effects.
+Modern, clean, utility-first creative software. The interface should feel like a considered desktop tool: precise, tactile, dependable, and human rather than futuristic or overly corporate.
 
 ## Palette
 
-- Main background: `#121212` to `#18181A`.
-- Raised surfaces: around `#1E1E22`.
-- Primary text: crisp near-white.
-- Secondary text: cool muted gray.
-- Accent: periwinkle / indigo-blue around `#5C6BC0` or `#6675E0`.
-- Reserve the accent for active focus, primary actions, and meaningful selection states.
+- Main surface: deep matte charcoal around `#17181C`.
+- Raised surfaces: slightly lighter charcoal around `#202127`.
+- Borders: quiet neutral gray around `#363943`.
+- Primary text: near-white `#F2F3F6`.
+- Secondary text: cool muted gray around `#A0A5B0`.
+- Accent: periwinkle / indigo-blue around `#697BD0` to `#7889DC`.
+
+Use the accent sparingly for the primary action, active focus, and meaningful interaction states. Avoid broad blue fills, large glowing areas, or gradient backgrounds.
 
 ## Typography
 
-Use a clean geometric sans-serif, with Inter or Plus Jakarta Sans as initial candidates. Use tight, confident headings and quieter supporting copy. Technical metadata may use small uppercase labels with restrained tracking, but avoid turning the whole interface into a dashboard.
+Use Inter or the system sans-serif stack as the dependable baseline. Keep headings confident and compact, supporting copy quiet, and controls readable at small sizes. Use weight and spacing—not all-caps labels everywhere—to create hierarchy.
 
-## Composition and motion
+## Surfaces and depth
 
-Prefer crisp alignment, simple geometry, compact controls, and considered spacing. Use dark surfaces with subtle separation rather than heavy outlines or excessive glass effects. Any motion should clarify state changes and feel quick and purposeful.
+Prefer matte charcoal surfaces with fine borders and restrained translucency. A small amount of backdrop blur can separate the floating toolbar from the page without turning it into a glass panel. Shadows should be soft and local. The subtle periwinkle glow belongs on the primary action's hover/focus state, not as a constant ambient effect.
 
-The main product interaction should remain obvious: identify the current prompt field, improve the prompt, review the result, and apply it.
+## Shape and spacing
+
+Use crisp alignment, compact controls, and moderate corner radii. The toolbar should feel like a single coherent utility surface. Group related history controls together and separate them gently from the primary action. Avoid oversized dashboard elements.
+
+## Motion and feedback
+
+- Toolbar and settings panel enter with a short, slight vertical movement and fade.
+- Hover feedback should brighten the control and add a small, local lift.
+- Press feedback should settle the control back into the surface.
+- Disabled Undo/Redo controls should remain visible but clearly unavailable.
+- Respect `prefers-reduced-motion` and remove non-essential animation for users who request it.
+
+Motion should communicate state, never distract from writing.
 
 ## Avoid
 
-- Sci-fi HUD styling, neon, glowing outlines, scanlines, or circuit motifs.
+- Sci-fi HUD styling, neon, scanlines, circuit motifs, and animated grids.
 - Purple-blue gradients, sparkles, or generic "AI magic" decoration.
-- Excessively rounded cards and oversized dashboard elements.
-- Decorative grids or background elements that do not help users work.
+- Large bloom/glow effects, excessive rounded cards, and oversized panels.
+- Visual treatments that compete with the prompt editor itself.
 
 ## Design principle
 
-**Function first; visual polish second.** Keep the current interface serviceable and unobtrusive while editor compatibility and rewrite quality are being tested. Revisit this document when the core workflow is dependable.
+**Precise utility, with a human touch.** Promptify should feel like a helpful tool sitting beside the user's workflow—not a second application demanding attention.
