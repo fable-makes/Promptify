@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Promptify
 // @namespace    https://github.com/fable-makes/Promptify
-// @version      0.4.0
+// @version      0.4.1
 // @description  Improve prompts directly inside AI chat inputs.
 // @author       fable-makes
 // @match        http://*/*
@@ -31,7 +31,7 @@
 (() => {
   'use strict';
 
-  const VERSION = '0.4.0';
+  const VERSION = '0.4.1';
   const MAX_PROMPT_LENGTH = 100000;
   const MAX_RESPONSE_LENGTH = 100000;
   const MAX_HISTORY_STEPS = 25;
@@ -251,7 +251,7 @@
     // This small page-level rule is the only styling applied to host-page elements.
     const pageStyle = document.createElement('style');
     pageStyle.id = 'promptify-page-style';
-    pageStyle.textContent = '.promptify-active{outline:2px solid #7185df!important;outline-offset:2px!important;box-shadow:0 0 0 3px rgba(113,133,223,.12)!important;}';
+    pageStyle.textContent = '.promptify-active{outline:1px solid rgba(102,117,224,.62)!important;outline-offset:2px!important;box-shadow:0 0 0 1px rgba(102,117,224,.08)!important;}';
     document.documentElement.appendChild(pageStyle);
 
     host = document.createElement('div');
@@ -263,34 +263,41 @@
     style.textContent = [
       ':host{color-scheme:dark;}',
       '*{box-sizing:border-box;}',
-      '#toolbar,#panel{--pf-bg:#17181c;--pf-raised:#202127;--pf-border:#363943;--pf-text:#f2f3f6;--pf-muted:#a0a5b0;--pf-accent:#6f7fd3;color:var(--pf-text);font:12.5px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:0;}',
-      '#toolbar{position:fixed;z-index:2;display:none;align-items:center;gap:6px;min-height:44px;padding:5px;pointer-events:auto;background:rgba(23,24,28,.97);border:1px solid #363943;border-radius:8px;box-shadow:0 8px 26px rgba(0,0,0,.3),0 1px 0 rgba(255,255,255,.035) inset;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);animation:pf-enter .18s cubic-bezier(.2,.75,.25,1) both;}',
+      '#toolbar,#panel{--pf-bg:#18181b;--pf-raised:#202024;--pf-border:rgba(255,255,255,.09);--pf-text:#f4f4f5;--pf-muted:#a1a1aa;--pf-accent:#6675dc;color:var(--pf-text);font-family:Inter,"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:12.5px;line-height:1.45;letter-spacing:0;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;}',
+      '#toolbar{position:fixed;z-index:2;display:none;align-items:center;gap:6px;min-height:42px;padding:5px;pointer-events:auto;background:rgba(24,24,27,.96);border:1px solid rgba(255,255,255,.09);border-radius:8px;box-shadow:0 8px 24px -4px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);animation:pf-enter .15s cubic-bezier(.16,1,.3,1) both;}',
       '@keyframes pf-enter{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}',
       'button{font:inherit;cursor:pointer;}',
-      '#improve{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:138px;height:34px;padding:0 12px;border:1px solid rgba(255,255,255,.08);border-radius:5px;background:#697bd0;color:#fff;font-weight:650;letter-spacing:-.01em;white-space:nowrap;box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 2px 7px rgba(75,91,169,.18);transition:background .16s ease,box-shadow .18s ease,transform .16s ease;}',
-      '#improve:hover:not(:disabled){background:#7889dc;box-shadow:0 3px 12px rgba(103,121,211,.27),0 1px 0 rgba(255,255,255,.13) inset;transform:translateY(-1px);}',
-      '#improve:active:not(:disabled){transform:translateY(0);box-shadow:0 1px 4px rgba(75,91,169,.2);}',
-      '#improve:disabled{opacity:.62;cursor:wait;}',
-      '.pf-separator{width:1px;height:21px;margin:0 1px;background:rgba(255,255,255,.12);}',
-      '.pf-history{display:flex;align-items:center;gap:2px;padding:2px;background:#202127;border:1px solid #30333b;border-radius:5px;}',
-      '#undo,#redo,#settings{display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:4px;background:transparent;color:#b9bdc7;transition:background .15s ease,color .15s ease,transform .15s ease,box-shadow .15s ease;}',
-      '#undo:hover:not(:disabled),#redo:hover:not(:disabled),#settings:hover{background:#30333d;color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.035) inset;}',
-      '#undo:active:not(:disabled),#redo:active:not(:disabled),#settings:active{transform:translateY(1px);}',
-      '#undo:disabled,#redo:disabled{opacity:.3;cursor:default;box-shadow:none;}',
+      '#improve{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:138px;height:30px;padding:0 12px;border:1px solid rgba(255,255,255,.1);border-radius:6px;background:#6675dc;color:#fff;font-size:12.5px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 2px 8px rgba(67,79,151,.2);transition:background .16s ease,box-shadow .18s ease,transform .16s ease;}',
+      '#improve:hover:not(:disabled){background:#7482e2;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 3px 12px rgba(102,117,224,.24);}',
+      '#improve:active:not(:disabled){transform:scale(.97);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 4px rgba(67,79,151,.2);}',
+      '#improve:disabled{opacity:.72;cursor:wait;}',
+      '#toolbar.is-busy #improve{animation:pf-working 1.8s ease-in-out infinite;}',
+      '@keyframes pf-working{0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 2px 8px rgba(67,79,151,.16);}50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 2px 12px rgba(102,117,224,.3);}}',
+      '.pf-separator{width:1px;height:16px;margin:0 2px;background:rgba(255,255,255,.08);flex:0 0 1px;}',
+      '.pf-history{display:flex;align-items:center;gap:3px;padding:0;background:transparent;border:0;border-radius:0;}',
+      '#undo,#redo,#settings{display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:6px;background:transparent;color:#a1a1aa;transition:background .15s ease,color .15s ease,transform .15s ease,box-shadow .15s ease;flex:0 0 30px;}',
+      '#undo:hover:not(:disabled),#redo:hover:not(:disabled),#settings:hover{background:rgba(255,255,255,.06);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.035);}',
+      '#undo:active:not(:disabled),#redo:active:not(:disabled),#settings:active{transform:scale(.97);}',
+      '#undo:disabled,#redo:disabled{color:#71717a;opacity:.72;cursor:default;box-shadow:none;}',
       'button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #8493e5;outline-offset:2px;}',
-      '#status{display:none;max-width:132px;padding:0 3px;color:#c0c8e8;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
-      '#panel{position:fixed;z-index:3;display:none;width:min(340px,calc(100vw - 24px));padding:16px;pointer-events:auto;background:rgba(25,26,31,.985);border:1px solid #383b45;border-radius:8px;box-shadow:0 16px 46px rgba(0,0,0,.4),0 1px 0 rgba(255,255,255,.035) inset;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);animation:pf-enter .18s cubic-bezier(.2,.75,.25,1) both;}',
-      '.heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px;}',
-      '.brand{font-size:14px;font-weight:700;letter-spacing:-.025em;}.version{color:#838895;font-size:10px;letter-spacing:.09em;}',
-      '.field{display:block;margin-top:12px;}.field span{display:block;margin-bottom:6px;color:#b9bec9;font-size:11px;font-weight:600;letter-spacing:.01em;}',
-      '.field input,.field select{width:100%;height:36px;padding:0 10px;border:1px solid #3b3e48;border-radius:5px;outline:none;background:#141519;color:#f2f3f6;font:inherit;transition:border-color .15s ease,box-shadow .15s ease;}',
-      '.field input:focus,.field select:focus{border-color:#7787dc;box-shadow:0 0 0 3px rgba(111,127,211,.12);}',
-      '.note{margin:12px 0 0;color:#9197a3;font-size:11px;line-height:1.55;}',
+      '#status{display:none;max-width:132px;padding:0 3px;color:#c4c9d8;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
+      '#panel{position:fixed;z-index:3;display:none;width:min(340px,calc(100vw - 24px));padding:16px;pointer-events:auto;background:rgba(24,24,27,.97);border:1px solid rgba(255,255,255,.1);border-radius:8px;box-shadow:0 16px 40px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);animation:pf-enter .15s cubic-bezier(.16,1,.3,1) both;}',
+      '.heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.06);}',
+      '.brand{font-size:15px;font-weight:600;letter-spacing:-.025em;color:#f4f4f5;}.version{color:#71717a;font-size:10.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;}',
+      '.field{display:block;margin-top:15px;}.field>span:first-child{display:block;margin-bottom:6px;color:#a1a1aa;font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;}',
+      '.field input,.field select{width:100%;height:36px;padding:0 10px;border:1px solid rgba(255,255,255,.08);border-radius:5px;outline:none;background:#121214;color:#f4f4f5;font:inherit;box-shadow:inset 0 1px 2px rgba(0,0,0,.4);transition:border-color .15s ease,box-shadow .15s ease;}',
+      '.field input:focus,.field select:focus{border-color:#6675e0;box-shadow:0 0 0 2px rgba(102,117,224,.16),inset 0 1px 2px rgba(0,0,0,.32);}',
+      '.field select{appearance:none;-webkit-appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2714%27 height=%2714%27 viewBox=%270 0 16 16%27 fill=%27none%27%3E%3Cpath d=%27m4 6 4 4 4-4%27 stroke=%27%23949AA6%27 stroke-width=%271.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;background-size:14px;}',
+      '.pf-key-wrap{position:relative;display:block;}',
+      '.pf-key-wrap input{padding-right:42px;}',
+      '.pf-reveal{position:absolute;top:4px;right:5px;display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:4px;background:transparent;color:#858b97;cursor:pointer;transition:background .15s ease,color .15s ease;}',
+      '.pf-reveal:hover{background:rgba(255,255,255,.06);color:#f4f4f5;}',
+      '.note{margin:16px 0 0;padding-top:12px;border-top:1px solid rgba(255,255,255,.06);color:#71717a;font-size:11.5px;line-height:1.45;}',
       '.actions{display:flex;justify-content:flex-end;gap:7px;margin-top:16px;}',
-      '.secondary,.save{height:32px;padding:0 11px;border:1px solid transparent;border-radius:5px;font-weight:600;transition:background .15s ease,border-color .15s ease,transform .15s ease;}',
-      '.secondary{background:#2b2e36;color:#d2d5dc;border-color:#393c46;}.secondary:hover{background:#353944;border-color:#454956;}',
-      '.save{background:#697bd0;color:white;box-shadow:0 2px 8px rgba(103,121,211,.16);}.save:hover{background:#7889dc;box-shadow:0 3px 12px rgba(103,121,211,.23);}',
-      '.secondary:active,.save:active{transform:translateY(1px);}',
+      '.secondary,.save{height:32px;padding:0 14px;border:1px solid transparent;border-radius:6px;font-size:12.5px;font-weight:500;transition:background .15s ease,border-color .15s ease,transform .15s ease,box-shadow .15s ease;}',
+      '.secondary{background:rgba(255,255,255,.05);color:#d4d4d8;border-color:rgba(255,255,255,.08);}.secondary:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.12);}',
+      '.save{background:#6675dc;color:white;border-color:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 2px 8px rgba(67,79,151,.18);}.save:hover{background:#7482e2;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 3px 12px rgba(102,117,224,.24);}',
+      '.secondary:active,.save:active{transform:scale(.97);}',
       '@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;}}'
     ].join('\n');
 
@@ -309,6 +316,7 @@
       '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m10.8 4.2 2.6 2.5-2.6 2.5m2.3-2.5h-6a4.2 4.2 0 0 0 0 8.4h1.2" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/></svg>',
       '</button>',
       '</div>',
+      '<span class="pf-separator" aria-hidden="true"></span>',
       '<span id="status" role="status" aria-live="polite"></span>',
       '<button id="settings" type="button" title="Settings" aria-label="Promptify settings">',
       '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6.7 2.2h2.6l.35 1.55c.4.14.76.35 1.08.62l1.52-.42 1.3 2.25-1.17 1.08c.06.43.06.87 0 1.3l1.17 1.08-1.3 2.25-1.52-.42c-.32.27-.68.48-1.08.62L9.3 13.7H6.7l-.35-1.55a4.4 4.4 0 0 1-1.08-.62l-1.52.42-1.3-2.25 1.17-1.08a4.7 4.7 0 0 1 0-1.3L2.45 6.24l1.3-2.25 1.52.42c.32-.27.68-.48 1.08-.62L6.7 2.2Z" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/><circle cx="8" cy="7.95" r="1.8" stroke="currentColor" stroke-width="1.1"/></svg>',
@@ -320,10 +328,10 @@
     panel.setAttribute('aria-label', 'Promptify settings');
     panel.innerHTML = [
       '<div class="heading"><span class="brand">Promptify settings</span><span class="version">V' + VERSION + '</span></div>',
-      '<label class="field"><span>API endpoint</span><input name="endpoint" type="url" spellcheck="false" placeholder="https://api.openai.com/v1/chat/completions"></label>',
-      '<label class="field"><span>Model</span><input name="model" type="text" spellcheck="false" placeholder="gpt-4o-mini"></label>',
-      '<label class="field"><span>API key</span><input name="apiKey" type="password" autocomplete="off" placeholder="Paste your provider API key"></label>',
-      '<label class="field"><span>Rewrite style</span><select name="mode">',
+      '<label class="field"><span>API ENDPOINT</span><input name="endpoint" type="url" spellcheck="false" placeholder="https://openrouter.ai/api/v1/chat/completions"></label>',
+      '<label class="field"><span>MODEL</span><input name="model" type="text" spellcheck="false" placeholder="openrouter/free"></label>',
+      '<label class="field"><span>API KEY</span><span class="pf-key-wrap"><input name="apiKey" type="password" autocomplete="off" placeholder="Paste your provider API key"><button class="pf-reveal" type="button" data-action="toggle-key" title="Show API key" aria-label="Show API key"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1.5 8s2.2-4 6.5-4 6.5 4 6.5 4-2.2 4-6.5 4S1.5 8 1.5 8Z" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="8" r="1.8" stroke="currentColor" stroke-width="1.3"/></svg></button></span></label>',
+      '<label class="field"><span>REWRITE STYLE</span><select name="mode">',
       MODES.map((mode) => '<option value="' + mode + '">' + mode + '</option>').join(''),
       '</select></label>',
       '<p class="note">Uses an OpenAI-compatible chat-completions API. Your prompt is sent only when you choose Supercharge. The key is stored in Tampermonkey local script storage.</p>',
@@ -506,7 +514,21 @@
   };
 
   const handlePanelClick = async (event) => {
-    const action = event.target.closest('button')?.dataset.action;
+    const button = event.target instanceof Element ? event.target.closest('button') : null;
+    const action = button?.dataset.action;
+
+    if (action === 'toggle-key') {
+      const keyInput = panel.querySelector('[name="apiKey"]');
+      const reveal = keyInput.type === 'password';
+      keyInput.type = reveal ? 'text' : 'password';
+      button.title = reveal ? 'Hide API key' : 'Show API key';
+      button.setAttribute('aria-label', button.title);
+      button.innerHTML = reveal
+        ? '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m2 2 12 12M6.1 4.2A6.8 6.8 0 0 1 8 4c4.3 0 6.5 4 6.5 4a11 11 0 0 1-2.1 2.5M4.2 4.8C2.5 5.8 1.5 8 1.5 8s2.2 4 6.5 4c.7 0 1.3-.1 1.9-.3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+        : '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1.5 8s2.2-4 6.5-4 6.5 4 6.5 4-2.2 4-6.5 4S1.5 8 1.5 8Z" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="8" r="1.8" stroke="currentColor" stroke-width="1.3"/></svg>';
+      return;
+    }
+
     if (action === 'close') {
       panel.style.display = 'none';
       return;
@@ -778,6 +800,7 @@
 
   const setBusy = (value) => {
     busy = value;
+    toolbar.classList.toggle('is-busy', value);
     const button = toolbar.querySelector('#improve');
     button.disabled = value;
     button.querySelector('span').textContent = value ? 'Improving…' : 'Supercharge prompt';
