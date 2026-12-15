@@ -62,7 +62,8 @@ Prefer a matte background with a translucent 1px white border, a subtle inset to
 - Press feedback should feel tactile but brief (a small scale or vertical settle).
 - During prompt rewriting, keep the primary action width stable and use a crisp 14px spinner with a 2px ring and white leading arc beside **Refining…**; do not add a second loading message beside the settings control.
 - Show success and error feedback in a separate toast so the toolbar never expands or shifts.
-- After a rewrite, Undo, or Redo, use a restrained 650ms periwinkle toolbar pulse and a temporary left-to-right sheen over the rounded composer; remove the overlay when finished.
+- While rewriting, show a soft, continuous periwinkle shimmer over the active composer without intercepting input. Reuse that overlay for a seamless transition into the replacement confirmation.
+- After a rewrite, Undo, or Redo, use a 950ms periwinkle toolbar pulse and an 820ms left-to-right sheen over the rounded composer; remove the overlay when finished.
 - Fade replacement text from 0.4 to 1 opacity over 220ms, without leaving inline styles on the host editor.
 - Respect `prefers-reduced-motion` and remove non-essential animation for users who request it, including the replacement sweep and text entrance.
 
