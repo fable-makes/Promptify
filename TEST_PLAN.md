@@ -22,7 +22,7 @@ Run these checks after installing the userscript in Tampermonkey. Record browser
 - [ ] The toolbar keeps the existing vertical clearance above the editable field without touching the composer border.
 - [ ] The primary action uses a tuning/sliders SVG icon rather than a directional arrow.
 - [ ] During a rewrite, the primary action shows a 14px spinner with a 2px ring (`rgba(255,255,255,.25)`) and white leading arc beside **Refining…**, without changing the toolbar's width.
-- [ ] The separate status toast does not affect toolbar dimensions or overlap the primary action.
+- [ ] The status toast appears above the toolbar, or below the outer composer when there is insufficient room, and never covers the prompt text.
 - [ ] Enabled Undo/Redo controls are legible; disabled controls remain visible and muted.
 - [ ] Undo and Redo buttons have accessible labels and meaningful titles.
 - [ ] Undo and Redo work by pointer interaction without keyboard shortcuts.
@@ -31,7 +31,9 @@ Run these checks after installing the userscript in Tampermonkey. Record browser
 - [ ] Redo reapplies the rewrite and enables Undo.
 - [ ] A successful rewrite, Undo, and Redo each trigger a brief 650ms periwinkle toolbar pulse and a left-to-right sheen over the rounded composer.
 - [ ] The temporary sheen overlay is pointer-events-none and is removed after the animation, leaving no host-editor styles behind.
-- [ ] Replaced text enters with a 220ms opacity animation; reduced-motion preferences suppress the completion animations.
+- [ ] Replaced text enters with a 220ms opacity animation.
+- [ ] Completion feedback uses Web Animations API effects: a 650ms toolbar pulse and 550ms composer sheen.
+- [ ] Reduced-motion preferences show a still periwinkle cue without the moving sweep.
 - [ ] Multiple rewrite steps can be undone and redone one at a time.
 - [ ] Applying a new rewrite after undo clears the redo branch.
 - [ ] Manual editing prevents an unsafe history jump.
