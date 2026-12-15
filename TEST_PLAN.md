@@ -22,6 +22,9 @@ Run these checks after installing the userscript in Tampermonkey. Record browser
 - [ ] The toolbar keeps the existing vertical clearance above the editable field without touching the composer border.
 - [ ] The primary action uses a tuning/sliders SVG icon rather than a directional arrow.
 - [ ] During a rewrite, the primary action shows a 14px spinner with a 2px ring (`rgba(255,255,255,.25)`) and white leading arc beside **Refining…**, without changing the toolbar's width.
+- [ ] While the request is pending, a soft periwinkle shimmer visibly travels across the prompt composer without blocking typing, clicks, or selection.
+- [ ] The processing shimmer transitions into the completion sweep without disappearing or restarting abruptly when the rewritten text is inserted.
+- [ ] If the rewrite fails or is not inserted, the processing shimmer fades away and leaves no overlay behind.
 - [ ] The status toast appears above the toolbar, or below the outer composer when there is insufficient room, and never covers the prompt text.
 - [ ] Enabled Undo/Redo controls are legible; disabled controls remain visible and muted.
 - [ ] Undo and Redo buttons have accessible labels and meaningful titles.
@@ -29,7 +32,7 @@ Run these checks after installing the userscript in Tampermonkey. Record browser
 - [ ] A successful Promptify rewrite enables Undo.
 - [ ] Undo restores previous text and enables Redo.
 - [ ] Redo reapplies the rewrite and enables Undo.
-- [ ] A successful rewrite, Undo, and Redo each trigger a brief 650ms periwinkle toolbar pulse and a left-to-right sheen over the rounded composer.
+- [ ] A successful rewrite, Undo, and Redo each trigger a 950ms periwinkle toolbar pulse and an 820ms left-to-right sheen over the rounded composer.
 - [ ] The temporary sheen overlay is pointer-events-none and is removed after the animation, leaving no host-editor styles behind.
 - [ ] Replaced text enters with a 220ms opacity animation.
 - [ ] Completion feedback uses Web Animations API effects: a 650ms toolbar pulse and 550ms composer sheen.
