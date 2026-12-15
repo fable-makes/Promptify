@@ -16,7 +16,7 @@ Modern, clean, utility-first creative software. The interface should feel like a
 - Secondary text: cool muted gray around `#A1A1AA` to `#71717A`.
 - Accent: periwinkle / indigo-blue around `#6675DC` to `#7482E2`.
 
-Use the accent sparingly for the main action, active editor outline, and meaningful interaction states. Avoid large glowing areas or gradient backgrounds.
+Use the accent sparingly for the primary action and meaningful interaction states. Avoid large glowing areas or gradient backgrounds.
 
 ## Toolbar composition
 
