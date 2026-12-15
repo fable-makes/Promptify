@@ -251,7 +251,7 @@
     // This small page-level rule is the only styling applied to host-page elements.
     const pageStyle = document.createElement('style');
     pageStyle.id = 'promptify-page-style';
-    pageStyle.textContent = '.promptify-active{outline:1px solid rgba(102,117,224,.62)!important;outline-offset:2px!important;box-shadow:0 0 0 1px rgba(102,117,224,.08)!important;}';
+    pageStyle.textContent = '.promptify-active{outline:1px solid rgba(102,117,224,.62)!important;outline-offset:2px!important;}';
     document.documentElement.appendChild(pageStyle);
 
     host = document.createElement('div');
@@ -317,10 +317,10 @@
       '</button>',
       '</div>',
       '<span class="pf-separator" aria-hidden="true"></span>',
-      '<span id="status" role="status" aria-live="polite"></span>',
       '<button id="settings" type="button" title="Settings" aria-label="Promptify settings">',
-      '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6.7 2.2h2.6l.35 1.55c.4.14.76.35 1.08.62l1.52-.42 1.3 2.25-1.17 1.08c.06.43.06.87 0 1.3l1.17 1.08-1.3 2.25-1.52-.42c-.32.27-.68.48-1.08.62L9.3 13.7H6.7l-.35-1.55a4.4 4.4 0 0 1-1.08-.62l-1.52.42-1.3-2.25 1.17-1.08a4.7 4.7 0 0 1 0-1.3L2.45 6.24l1.3-2.25 1.52.42c.32-.27.68-.48 1.08-.62L6.7 2.2Z" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/><circle cx="8" cy="7.95" r="1.8" stroke="currentColor" stroke-width="1.1"/></svg>',
-      '</button>'
+      '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6.7 2.2h2.6l.35 1.55c.4.14.76.35 1.08.62l1.52-.42 1.3 2.25-1.17 1.08c.06.43.06.87 0 1.3l1.17 1.08-1.3 2.25-1.52-.42c-.32.27-.68.48-1.08.62L9.3 13.7H6.7l-.35-1.55a4.4 4.4 0 0 1-1.08-.62l-1.52.42-1.3-2.25 1.17-1.08a4.7 4.7 0 0 1 0-1.3L2.45 6.24l1.3-2.25 1.52.42c.32.27.68-.48 1.08-.62L6.7 2.2Z" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/><circle cx="8" cy="7.95" r="1.8" stroke="currentColor" stroke-width="1.1"/></svg>',
+      '</button>',
+      '<span id="status" role="status" aria-live="polite"></span>'
     ].join('');
 
     panel = document.createElement('section');
