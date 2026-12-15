@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Promptify
 // @namespace    https://github.com/fable-makes/Promptify
-// @version      0.3.0
+// @version      0.4.0
 // @description  Improve prompts directly inside AI chat inputs.
 // @author       fable-makes
 // @match        http://*/*
@@ -31,7 +31,7 @@
 (() => {
   'use strict';
 
-  const VERSION = '0.3.0';
+  const VERSION = '0.4.0';
   const MAX_PROMPT_LENGTH = 100000;
   const MAX_RESPONSE_LENGTH = 100000;
   const MAX_HISTORY_STEPS = 25;
@@ -263,34 +263,52 @@
     style.textContent = [
       ':host{color-scheme:dark;}',
       '*{box-sizing:border-box;}',
-      '#toolbar,#panel{color:#f3f4f7;font:13px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:0;}',
-      '#toolbar{position:fixed;z-index:2;display:none;align-items:center;gap:6px;min-height:40px;padding:4px;pointer-events:auto;background:#18191d;border:1px solid #343740;border-radius:7px;box-shadow:0 8px 28px rgba(0,0,0,.26);}',
+      '#toolbar,#panel{--pf-bg:#17181c;--pf-raised:#202127;--pf-border:#363943;--pf-text:#f2f3f6;--pf-muted:#a0a5b0;--pf-accent:#6f7fd3;color:var(--pf-text);font:12.5px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:0;}',
+      '#toolbar{position:fixed;z-index:2;display:none;align-items:center;gap:6px;min-height:44px;padding:5px;pointer-events:auto;background:rgba(23,24,28,.97);border:1px solid #363943;border-radius:8px;box-shadow:0 8px 26px rgba(0,0,0,.3),0 1px 0 rgba(255,255,255,.035) inset;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);animation:pf-enter .18s cubic-bezier(.2,.75,.25,1) both;}',
+      '@keyframes pf-enter{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}',
       'button{font:inherit;cursor:pointer;}',
-      '#improve{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 11px;border:0;border-radius:4px;background:#7185df;color:#fff;font-weight:650;white-space:nowrap;transition:background .14s ease;}',
-      '#improve:hover{background:#8194eb;}#improve:disabled{opacity:.62;cursor:wait;}',
-      '#settings{display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:4px;background:transparent;color:#b6bbc5;}',
-      '#settings:hover{background:#2b2e35;color:#fff;}',
-      '#status{display:none;max-width:190px;padding:0 4px;color:#bdc7e9;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
-      '#panel{position:fixed;z-index:3;display:none;width:min(340px,calc(100vw - 24px));padding:15px;pointer-events:auto;background:#18191d;border:1px solid #343740;border-radius:8px;box-shadow:0 16px 46px rgba(0,0,0,.38);}',
-      '.heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;}',
-      '.brand{font-size:14px;font-weight:700;letter-spacing:-.02em;}.version{color:#7f8591;font-size:10px;letter-spacing:.08em;}',
-      '.field{display:block;margin-top:11px;}.field span{display:block;margin-bottom:5px;color:#b8bdc7;font-size:11px;font-weight:600;}',
-      '.field input,.field select{width:100%;height:35px;padding:0 9px;border:1px solid #3a3d46;border-radius:4px;outline:none;background:#111216;color:#f2f3f6;font:inherit;}',
-      '.field input:focus,.field select:focus{border-color:#8292e8;}',
-      '.note{margin:11px 0 0;color:#898f9b;font-size:11px;line-height:1.5;}',
-      '.actions{display:flex;justify-content:flex-end;gap:7px;margin-top:14px;}',
-      '.secondary,.save{height:30px;padding:0 10px;border:0;border-radius:4px;font-weight:600;}',
-      '.secondary{background:#2c2f36;color:#d3d6dd;}.secondary:hover{background:#383c45;}',
-      '.save{background:#7185df;color:white;}.save:hover{background:#8194eb;}',
-      '@media(prefers-reduced-motion:reduce){*{transition:none!important;}}'
+      '#improve{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:138px;height:34px;padding:0 12px;border:1px solid rgba(255,255,255,.08);border-radius:5px;background:#697bd0;color:#fff;font-weight:650;letter-spacing:-.01em;white-space:nowrap;box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 2px 7px rgba(75,91,169,.18);transition:background .16s ease,box-shadow .18s ease,transform .16s ease;}',
+      '#improve:hover:not(:disabled){background:#7889dc;box-shadow:0 3px 12px rgba(103,121,211,.27),0 1px 0 rgba(255,255,255,.13) inset;transform:translateY(-1px);}',
+      '#improve:active:not(:disabled){transform:translateY(0);box-shadow:0 1px 4px rgba(75,91,169,.2);}',
+      '#improve:disabled{opacity:.62;cursor:wait;}',
+      '.pf-separator{width:1px;height:21px;margin:0 1px;background:rgba(255,255,255,.12);}',
+      '.pf-history{display:flex;align-items:center;gap:2px;padding:2px;background:#202127;border:1px solid #30333b;border-radius:5px;}',
+      '#undo,#redo,#settings{display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:4px;background:transparent;color:#b9bdc7;transition:background .15s ease,color .15s ease,transform .15s ease,box-shadow .15s ease;}',
+      '#undo:hover:not(:disabled),#redo:hover:not(:disabled),#settings:hover{background:#30333d;color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.035) inset;}',
+      '#undo:active:not(:disabled),#redo:active:not(:disabled),#settings:active{transform:translateY(1px);}',
+      '#undo:disabled,#redo:disabled{opacity:.3;cursor:default;box-shadow:none;}',
+      'button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #8493e5;outline-offset:2px;}',
+      '#status{display:none;max-width:132px;padding:0 3px;color:#c0c8e8;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
+      '#panel{position:fixed;z-index:3;display:none;width:min(340px,calc(100vw - 24px));padding:16px;pointer-events:auto;background:rgba(25,26,31,.985);border:1px solid #383b45;border-radius:8px;box-shadow:0 16px 46px rgba(0,0,0,.4),0 1px 0 rgba(255,255,255,.035) inset;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);animation:pf-enter .18s cubic-bezier(.2,.75,.25,1) both;}',
+      '.heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px;}',
+      '.brand{font-size:14px;font-weight:700;letter-spacing:-.025em;}.version{color:#838895;font-size:10px;letter-spacing:.09em;}',
+      '.field{display:block;margin-top:12px;}.field span{display:block;margin-bottom:6px;color:#b9bec9;font-size:11px;font-weight:600;letter-spacing:.01em;}',
+      '.field input,.field select{width:100%;height:36px;padding:0 10px;border:1px solid #3b3e48;border-radius:5px;outline:none;background:#141519;color:#f2f3f6;font:inherit;transition:border-color .15s ease,box-shadow .15s ease;}',
+      '.field input:focus,.field select:focus{border-color:#7787dc;box-shadow:0 0 0 3px rgba(111,127,211,.12);}',
+      '.note{margin:12px 0 0;color:#9197a3;font-size:11px;line-height:1.55;}',
+      '.actions{display:flex;justify-content:flex-end;gap:7px;margin-top:16px;}',
+      '.secondary,.save{height:32px;padding:0 11px;border:1px solid transparent;border-radius:5px;font-weight:600;transition:background .15s ease,border-color .15s ease,transform .15s ease;}',
+      '.secondary{background:#2b2e36;color:#d2d5dc;border-color:#393c46;}.secondary:hover{background:#353944;border-color:#454956;}',
+      '.save{background:#697bd0;color:white;box-shadow:0 2px 8px rgba(103,121,211,.16);}.save:hover{background:#7889dc;box-shadow:0 3px 12px rgba(103,121,211,.23);}',
+      '.secondary:active,.save:active{transform:translateY(1px);}',
+      '@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;}}'
     ].join('\n');
 
     toolbar = document.createElement('div');
     toolbar.id = 'toolbar';
     toolbar.innerHTML = [
-      '<button id="improve" type="button">',
+      '<button id="improve" type="button" aria-label="Supercharge prompt">',
       '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 8h10M8 3.5 12.5 8 8 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
       '<span>Supercharge prompt</span></button>',
+      '<span class="pf-separator" aria-hidden="true"></span>',
+      '<div class="pf-history" role="group" aria-label="Prompt history">',
+      '<button id="undo" type="button" title="Undo last Promptify change" aria-label="Undo last Promptify change" disabled>',
+      '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5.2 4.2 2.6 6.7l2.6 2.5M2.9 6.7h6a4.2 4.2 0 0 1 0 8.4H7.7" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      '</button>',
+      '<button id="redo" type="button" title="Redo last undone Promptify change" aria-label="Redo last undone Promptify change" disabled>',
+      '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m10.8 4.2 2.6 2.5-2.6 2.5m2.3-2.5h-6a4.2 4.2 0 0 0 0 8.4h1.2" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      '</button>',
+      '</div>',
       '<span id="status" role="status" aria-live="polite"></span>',
       '<button id="settings" type="button" title="Settings" aria-label="Promptify settings">',
       '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6.7 2.2h2.6l.35 1.55c.4.14.76.35 1.08.62l1.52-.42 1.3 2.25-1.17 1.08c.06.43.06.87 0 1.3l1.17 1.08-1.3 2.25-1.52-.42c-.32.27-.68.48-1.08.62L9.3 13.7H6.7l-.35-1.55a4.4 4.4 0 0 1-1.08-.62l-1.52.42-1.3-2.25 1.17-1.08a4.7 4.7 0 0 1 0-1.3L2.45 6.24l1.3-2.25 1.52.42c.32-.27.68-.48 1.08-.62L6.7 2.2Z" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/><circle cx="8" cy="7.95" r="1.8" stroke="currentColor" stroke-width="1.1"/></svg>',
@@ -314,6 +332,12 @@
 
     toolbar.addEventListener('pointerdown', (event) => event.preventDefault());
     toolbar.querySelector('#improve').addEventListener('click', improvePrompt);
+    toolbar.querySelector('#undo').addEventListener('click', () => {
+      if (activeField) undoPromptifyChange(activeField);
+    });
+    toolbar.querySelector('#redo').addEventListener('click', () => {
+      if (activeField) redoPromptifyChange(activeField);
+    });
     toolbar.querySelector('#settings').addEventListener('click', toggleSettings);
     panel.addEventListener('pointerdown', (event) => event.stopPropagation());
     panel.addEventListener('click', handlePanelClick);
@@ -398,6 +422,7 @@
     activeField = element;
     element.classList.add('promptify-active');
     observeActiveLayout();
+    updateHistoryControls();
     schedulePosition();
   };
 
@@ -405,6 +430,7 @@
     activeField?.classList.remove('promptify-active');
     activeField = null;
     resizeObserver?.disconnect();
+    updateHistoryControls();
     if (toolbar) toolbar.style.display = 'none';
     if (panel) panel.style.display = 'none';
   };
@@ -635,40 +661,114 @@
     });
   });
 
-  const getUndoStack = (field) => undoHistory.get(field) || [];
+  const getHistory = (field) => {
+    if (!field) return null;
+    let history = undoHistory.get(field);
+    if (!history) {
+      history = { undo: [], redo: [] };
+      undoHistory.set(field, history);
+    }
+    return history;
+  };
 
   const canUndoPromptifyChange = (field) => {
-    const stack = getUndoStack(field);
-    if (!stack.length || !field?.isConnected) return false;
-    return readField(field) === stack[stack.length - 1].after;
+    const history = getHistory(field);
+    const entry = history?.undo[history.undo.length - 1];
+    return Boolean(entry && field?.isConnected && readField(field) === entry.after);
+  };
+
+  const canRedoPromptifyChange = (field) => {
+    const history = getHistory(field);
+    const entry = history?.redo[history.redo.length - 1];
+    return Boolean(entry && field?.isConnected && readField(field) === entry.before);
+  };
+
+  const updateHistoryControls = () => {
+    if (!toolbar) return;
+    const undoButton = toolbar.querySelector('#undo');
+    const redoButton = toolbar.querySelector('#redo');
+    const canUndo = !busy && canUndoPromptifyChange(activeField);
+    const canRedo = !busy && canRedoPromptifyChange(activeField);
+
+    undoButton.disabled = !canUndo;
+    redoButton.disabled = !canRedo;
+    undoButton.title = canUndo ? 'Undo last Promptify change' : 'Nothing to undo';
+    redoButton.title = canRedo ? 'Redo last undone Promptify change' : 'Nothing to redo';
+    undoButton.setAttribute('aria-label', undoButton.title);
+    redoButton.setAttribute('aria-label', redoButton.title);
   };
 
   /** @param {HTMLElement} field @param {string} before @param {string} after */
   const recordPromptifyChange = (field, before, after) => {
     if (before === after) return;
-    const stack = getUndoStack(field);
-    stack.push({ before, after });
-    if (stack.length > MAX_HISTORY_STEPS) stack.splice(0, stack.length - MAX_HISTORY_STEPS);
-    undoHistory.set(field, stack);
+    const history = getHistory(field);
+
+    // Manual edits break the previous Promptify chain; don't let undo jump across them.
+    const latest = history.undo[history.undo.length - 1];
+    if (latest && latest.after !== before) history.undo.length = 0;
+
+    history.undo.push({ before, after });
+    if (history.undo.length > MAX_HISTORY_STEPS) {
+      history.undo.splice(0, history.undo.length - MAX_HISTORY_STEPS);
+    }
+    history.redo.length = 0;
+    updateHistoryControls();
   };
 
   const undoPromptifyChange = (field) => {
-    const stack = getUndoStack(field);
-    const entry = stack[stack.length - 1];
-    if (!entry || !field?.isConnected || readField(field) !== entry.after) return false;
+    const history = getHistory(field);
+    const entry = history?.undo[history.undo.length - 1];
+    if (!entry || !field?.isConnected || readField(field) !== entry.after) {
+      updateHistoryControls();
+      return false;
+    }
 
-    // Pop only after the replacement succeeds, so a failed editor update remains undoable.
     try {
       writeField(field, entry.before);
-      stack.pop();
-      undoHistory.set(field, stack);
+      if (readField(field) !== entry.before) {
+        throw new Error('The editor did not accept the previous text.');
+      }
+      history.undo.pop();
+      history.redo.push(entry);
+      if (history.redo.length > MAX_HISTORY_STEPS) history.redo.shift();
       activateField(field);
-      showStatus('Promptify change undone');
+      updateHistoryControls();
+      showStatus('Prompt change undone');
       schedulePosition();
       return true;
     } catch (error) {
       console.error('[Promptify] Undo failed:', error);
       showStatus('Could not undo this change', 5000);
+      updateHistoryControls();
+      return false;
+    }
+  };
+
+  const redoPromptifyChange = (field) => {
+    const history = getHistory(field);
+    const entry = history?.redo[history.redo.length - 1];
+    if (!entry || !field?.isConnected || readField(field) !== entry.before) {
+      updateHistoryControls();
+      return false;
+    }
+
+    try {
+      writeField(field, entry.after);
+      if (readField(field) !== entry.after) {
+        throw new Error('The editor did not accept the rewritten text.');
+      }
+      history.redo.pop();
+      history.undo.push(entry);
+      if (history.undo.length > MAX_HISTORY_STEPS) history.undo.shift();
+      activateField(field);
+      updateHistoryControls();
+      showStatus('Prompt change redone');
+      schedulePosition();
+      return true;
+    } catch (error) {
+      console.error('[Promptify] Redo failed:', error);
+      showStatus('Could not redo this change', 5000);
+      updateHistoryControls();
       return false;
     }
   };
@@ -678,6 +778,7 @@
     const button = toolbar.querySelector('#improve');
     button.disabled = value;
     button.querySelector('span').textContent = value ? 'Improving…' : 'Supercharge prompt';
+    updateHistoryControls();
   };
 
   const improvePrompt = async () => {
@@ -761,12 +862,24 @@
 
     if (isUndoShortcut) {
       const field = getPathElement(event);
-      // Only claim the shortcut when the current value is exactly the last
-      // Promptify result. Otherwise the website's normal editor undo is untouched.
+      // Preserve the editor's own undo unless its current value is a Promptify result.
       if (field && field === activeField && canUndoPromptifyChange(field)) {
         event.preventDefault();
         event.stopImmediatePropagation();
         undoPromptifyChange(field);
+        return;
+      }
+    }
+
+    const isRedoShortcut = (event.ctrlKey || event.metaKey) &&
+      ((event.shiftKey && event.key.toLowerCase() === 'z') ||
+       (event.ctrlKey && !event.shiftKey && event.key.toLowerCase() === 'y'));
+    if (isRedoShortcut) {
+      const field = getPathElement(event);
+      if (field && field === activeField && canRedoPromptifyChange(field)) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        redoPromptifyChange(field);
         return;
       }
     }
@@ -781,7 +894,10 @@
 
   const onEditorChange = (event) => {
     const field = getPathElement(event);
-    if (field && field === activeField) schedulePosition();
+    if (field && field === activeField) {
+      schedulePosition();
+      updateHistoryControls();
+    }
   };
 
   const onSelectionChange = () => {
