@@ -48,7 +48,6 @@
     'api.cerebras.ai',
     'localhost',
     '127.0.0.1',
-    '[::1]'
   ]);
   const KEYS = {
     endpoint: 'promptify.endpoint',
@@ -411,7 +410,7 @@
     try { url = new URL(value); }
     catch { throw new Error('Enter a valid API endpoint URL.'); }
 
-    const local = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+    const local = ['localhost', '127.0.0.1'].includes(url.hostname);
     if (url.protocol !== 'https:' && !(local && url.protocol === 'http:')) {
       throw new Error('Use HTTPS (HTTP is permitted only for localhost).');
     }
@@ -520,7 +519,10 @@
     const content = payload?.choices?.[0]?.message?.content;
     if (typeof content === 'string') return content.trim();
     if (Array.isArray(content)) {
-      return content.map((part) => typeof part === 'string' ? part : (part?.text || '')).join('').trim();
+      return content.map((part) => {
+        if (typeof part === 'string') return part;
+        return typeof part?.text === 'string' ? part.text : '';
+      }).join('').trim();
     }
     return '';
   };
@@ -602,8 +604,9 @@
         }
 
         if (response.status < 200 || response.status >= 300) {
-          reject(new Error(data?.error?.message || data?.message ||
-            ('The provider returned HTTP ' + response.status + '.')));
+          const providerMessage = data?.error?.message || data?.message ||
+            ('The provider returned HTTP ' + response.status + '.');
+          reject(new Error(String(providerMessage).slice(0, 300)));
           return;
         }
 
@@ -736,7 +739,12 @@
   };
 
   const onKeyDown = (event) => {
-    if (isPromptifyEvent(event)) return;
+    if (isPromptifyEvent(event)) {
+      if (event.key === 'Escape' && panel.style.display === 'block') {
+        panel.style.display = 'none';
+      }
+      return;
+    }
 
     const isUndoShortcut = (event.ctrlKey || event.metaKey) &&
       !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'z';
