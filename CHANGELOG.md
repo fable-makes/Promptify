@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.6 — 2026-12-16
+
+### Improved
+- Reworked the rewrite system prompt to optimize for AI execution rather than human-facing presentation.
+- Made concise, direct plain language the default; headings, Markdown, bullets, labels, and multi-section formatting are used only when they materially help an AI follow a genuinely complex request or were explicitly requested.
+- Added stronger proportionality and anti-invention rules to prevent simple prompts becoming lengthy specifications or gaining unrequested features, assumptions, roles, or generic requirements.
+- Refined all six rewrite styles around the same AI-first output principles.
+- Lowered rewrite temperature from 0.45 to 0.25 for more consistent prompt edits.
+
 ## 0.4.5 — 2026-12-15
 
 ### Fixed and polished
