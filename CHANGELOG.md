@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.7 — 2026-12-16
+
+### Improved
+- Added a continuous, low-opacity periwinkle shimmer over the prompt composer while a rewrite request is processing.
+- Reuses the in-progress shimmer and transitions it into the completion sweep when the replacement is inserted, avoiding a visual gap.
+- Increased the completion pulse to 950ms with a brighter but restrained periwinkle highlight; extended the composer ring to 950ms and the sweep to 820ms.
+- Keeps processing and completion overlays pointer-events-none, tracks the composer during scrolling, and removes them after completion or on request failure.
+
 ## 0.4.6 — 2026-12-16
 
 ### Improved
