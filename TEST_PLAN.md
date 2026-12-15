@@ -18,7 +18,8 @@ Run these checks after installing the userscript in Tampermonkey. Record browser
 
 - [ ] The primary action, Undo, Redo, Settings and status remain aligned at common viewport widths.
 - [ ] The toolbar uses a pill-shaped outer surface, pill primary action, and circular 28px history/settings controls.
-- [ ] The toolbar includes the additional 12px clearance above the detected editable node and sits roughly 6–8px above the outer composer border without overlap.
+- [ ] The toolbar aligns 8px inside the nearest rounded outer composer edge and does not cover ChatGPT's centred disclaimer text.
+- [ ] The toolbar keeps the existing vertical clearance above the editable field without touching the composer border.
 - [ ] The primary action uses a tuning/sliders SVG icon rather than a directional arrow.
 - [ ] During a rewrite, the primary action shows a 14px spinner with a 2px ring (`rgba(255,255,255,.25)`) and white leading arc beside **Refining…**, without changing the toolbar's width.
 - [ ] The separate status toast does not affect toolbar dimensions or overlap the primary action.
@@ -28,6 +29,9 @@ Run these checks after installing the userscript in Tampermonkey. Record browser
 - [ ] A successful Promptify rewrite enables Undo.
 - [ ] Undo restores previous text and enables Redo.
 - [ ] Redo reapplies the rewrite and enables Undo.
+- [ ] A successful rewrite, Undo, and Redo each trigger a brief 650ms periwinkle toolbar pulse and a left-to-right sheen over the rounded composer.
+- [ ] The temporary sheen overlay is pointer-events-none and is removed after the animation, leaving no host-editor styles behind.
+- [ ] Replaced text enters with a 220ms opacity animation; reduced-motion preferences suppress the completion animations.
 - [ ] Multiple rewrite steps can be undone and redone one at a time.
 - [ ] Applying a new rewrite after undo clears the redo branch.
 - [ ] Manual editing prevents an unsafe history jump.
