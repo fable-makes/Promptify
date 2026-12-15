@@ -69,7 +69,18 @@ Run these checks after installing the userscript in Tampermonkey. Record browser
 - [ ] Remote HTTP endpoints, embedded URL credentials, and URL fragments are rejected.
 - [ ] Oversized API responses and rewritten outputs are rejected gracefully.
 
-## 5. Privacy and website compatibility
+## 5. AI-first rewrite quality
+
+- [ ] A simple one-sentence request remains a concise, direct instruction, normally one or two sentences.
+- [ ] A simple request is not expanded into a multi-section brief or specification.
+- [ ] Plain text is the default; headings, bold text, bullets, numbering, labels, and Markdown are omitted unless explicitly requested or materially useful for a genuinely complex task.
+- [ ] Complex requests retain all meaningful requirements while using only the minimum structure needed for reliable interpretation.
+- [ ] No unrequested roles, personas, features, platforms, assets, deadlines, metrics, assumptions, acceptance criteria, or generic best practices are introduced.
+- [ ] The rewrite preserves the requested output format when the user explicitly specifies one.
+- [ ] All six rewrite styles follow the shared AI-first rules and differ only in the kind of improvement they emphasize.
+- [ ] If the original prompt is already clear and effective, the rewrite makes only minimal changes.
+
+## 6. Privacy and website compatibility
 
 - [ ] No request is sent simply by focusing an editor.
 - [ ] Only the active prompt text is sent after the user clicks **Supercharge prompt**.
