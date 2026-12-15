@@ -8,7 +8,7 @@ Promptify is a lightweight Tampermonkey userscript that works alongside AI chat 
 
 - Detects common prompt fields: textareas, text inputs, contenteditable editors, and ARIA textboxes.
 - Keeps its toolbar anchored to the visible portion of the active editor as it moves, resizes, or scrolls, without adding styles or outlines to the host page.
-- Improves the current prompt using six styles: Balanced, Detailed, Concise, Professional, Technical, and Creative.
+- Improves prompts for AI execution using six styles: Balanced, Detailed, Concise, Professional, Technical, and Creative. It defaults to concise plain language and uses formatting only when it helps an AI follow a genuinely complex request.
 - Supports configurable OpenAI-compatible chat-completions APIs, including OpenRouter.
 - Provides dedicated **Undo** and **Redo** buttons with up to 25 Promptify history steps per editor.
 - Uses a pill-shaped floating toolbar, circular icon controls, a fixed-width refining action, and a separate status toast.
@@ -55,16 +55,22 @@ For OpenRouter, use:
 
 The default endpoint remains OpenAI's chat-completions endpoint and the default model is `gpt-4o-mini`. The first version expects a bearer token in the `Authorization` header and the standard chat-completions request shape.
 
+### Rewrite philosophy
+
+Promptify optimizes prompts for the AI that will receive them, not for how impressive or polished the prompt looks to a person. Its default is concise, direct plain language. It avoids headings, bold text, lists, labels, Markdown, role instructions, generic checklists, and unnecessary expansion unless the user asked for them or they genuinely help the model interpret a complex request.
+
+A simple request should remain simple. A complex request should retain its important constraints and deliverables, using only enough structure to make the instructions unambiguous. Promptify should never invent requirements or broaden the task simply to make the prompt look more comprehensive.
+
 ### Rewrite styles
 
 | Style | Intended result |
 | --- | --- |
-| Balanced | Clear, structured, specific, and appropriately concise. |
-| Detailed | Adds useful structure and clarifies expected depth and deliverables. |
-| Concise | Removes unnecessary wording while preserving meaning and constraints. |
-| Professional | Polishes tone without changing the user's intent. |
-| Technical | Clarifies technical inputs, outputs, assumptions, and acceptance criteria. |
-| Creative | Strengthens creative direction and descriptive detail without becoming generic. |
+| Balanced | Makes the smallest meaningful improvements while keeping the prompt natural and concise. |
+| Detailed | Preserves necessary detail and clarifies only what is already present or unmistakably implied. |
+| Concise | Uses the fewest words that preserve the complete intent and constraints. |
+| Professional | Uses precise, natural language without making the prompt sound like a formal document. |
+| Technical | Preserves exact technical details and clarifies necessary constraints without inventing assumptions or criteria. |
+| Creative | Clarifies the intended creative result without adding generic adjectives or over-directing the model. |
 
 ## Keyboard shortcuts
 
