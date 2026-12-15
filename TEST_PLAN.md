@@ -7,8 +7,8 @@ Run these checks after installing the userscript in Tampermonkey. Record browser
 - [ ] A standard `textarea` receives the floating toolbar without any Promptify outline or class added to the host page.
 - [ ] A standard `contenteditable="true"` element receives the toolbar without changing its native focus styling.
 - [ ] An ARIA `role="textbox"` editor is detected.
-- [ ] Clicking a different prompt field moves the highlight and toolbar to that field.
-- [ ] Clicking elsewhere removes the highlight and hides the toolbar.
+- [ ] Clicking a different prompt field moves the toolbar to that field without applying a host-page highlight.
+- [ ] Clicking elsewhere hides the toolbar.
 - [ ] The toolbar remains correctly anchored while typing causes the editor or surrounding layout to move.
 - [ ] The toolbar tracks nested scroll containers and window/visual-viewport scrolling.
 - [ ] If an editor is taller than its visible scroll container, the toolbar anchors to the visible intersection rather than an off-screen edge.
