@@ -2,30 +2,37 @@
 
 **A tool to supercharge your prompts.**
 
-Promptify is a lightweight Tampermonkey userscript that works alongside AI chat websites. It detects the prompt field you're using, gives it a restrained active outline, and adds a **Supercharge prompt** action to improve the text in place.
-
-The current milestone prioritises reliable editor behaviour and prompt rewriting. The interface is deliberately minimal until the functional foundation is well tested.
+Promptify is a lightweight Tampermonkey userscript that works alongside AI chat websites. It detects the prompt field you're using, highlights it, and adds a contextual **Supercharge prompt** action.
 
 ## Current features
 
 - Detects common prompt fields: textareas, text inputs, contenteditable editors, and ARIA textboxes.
-- Highlights the active field and keeps the contextual toolbar anchored as the editor moves or resizes.
-- Positions the toolbar against the editor's **visible clipped area**, rather than an oversized off-screen portion.
-- Adds a contextual **Supercharge prompt** action.
-- Rewrites the current prompt using six styles: Balanced, Detailed, Concise, Professional, Technical, and Creative.
+- Keeps its toolbar anchored to the visible portion of the active editor as it moves, resizes, or scrolls.
+- Improves the current prompt using six styles: Balanced, Detailed, Concise, Professional, Technical, and Creative.
 - Supports configurable OpenAI-compatible chat-completions APIs, including OpenRouter.
+- Provides dedicated **Undo** and **Redo** buttons with up to 25 Promptify history steps per editor.
+- Keeps keyboard shortcuts as optional conveniences; the visible history buttons work independently.
 - Stores provider settings in Tampermonkey script storage.
-- Avoids overwriting the prompt if its text changes while the rewrite request is running.
-- Supports multiple levels of undo for Promptify changes with **Ctrl+Z** (Windows/Linux) or **Cmd+Z** (macOS). The website's normal undo remains untouched unless the active text exactly matches the latest Promptify result.
 
 ## Install
 
 1. Install [Tampermonkey](https://www.tampermonkey.net/) in your browser.
 2. Open the [Promptify userscript](https://raw.githubusercontent.com/fable-makes/Promptify/main/promptify.user.js).
 3. Tampermonkey should offer to install it. Review the script and select **Install**.
-4. Open an AI chat website and focus its prompt field. The outline and Promptify toolbar should appear.
+4. Open an AI chat website and focus its prompt field. The Promptify toolbar should appear.
 
 To update an existing installation, open the Tampermonkey dashboard and use **Check for userscript updates**, or open the raw userscript URL and choose the update option when prompted.
+
+## Using the toolbar
+
+- **Supercharge prompt** sends the active prompt to your configured provider and replaces it with the improved version.
+- **Undo** restores the previous Promptify-managed version of the prompt.
+- **Redo** reapplies the last Promptify change you undid.
+- **Settings** opens the provider configuration.
+
+Undo and redo are explicit toolbar actions. They do not depend on keyboard shortcuts. Promptify also supports Ctrl+Z / Cmd+Z for undo and Ctrl+Shift+Z / Cmd+Shift+Z (or Ctrl+Y on Windows/Linux) for redo when the editor still exactly matches the corresponding Promptify-managed history state.
+
+Promptify does not hijack normal editor undo/redo when the current text has diverged from its last recorded change. A new Promptify rewrite also clears the redo branch, as expected in an editing history.
 
 ## Configure a rewrite provider
 
@@ -59,11 +66,19 @@ The default endpoint remains OpenAI's chat-completions endpoint and the default 
 
 | Shortcut | Action |
 | --- | --- |
-| `Ctrl + Z` / `Cmd + Z` | Undo the most recent Promptify rewrite. Repeat for earlier Promptify rewrites. |
+| `Ctrl + Z` / `Cmd + Z` | Undo a Promptify change when the editor still matches that history state. |
+| `Ctrl + Shift + Z` / `Cmd + Shift + Z` | Redo a Promptify change when available. |
+| `Ctrl + Y` | Redo on Windows/Linux. |
 | `Alt/Ctrl/Cmd + Shift + P` | Open Promptify settings while an editor is active. |
 | `Escape` | Close the settings panel. |
 
-Promptify only intercepts undo when the active field still exactly matches the last text Promptify inserted. If the user has typed since then, the website's native editor undo is allowed to run normally.
+The Undo and Redo toolbar buttons are the primary controls and work without shortcuts.
+
+## Interface direction
+
+The interface uses a restrained Polydex-inspired direction: matte charcoal surfaces, fine neutral borders, clear geometric typography, and a periwinkle accent reserved for the main action and focus feedback. Motion is short and purposeful, with a subtle toolbar entrance and responsive hover/press states. Reduced-motion preferences are respected.
+
+The toolbar and settings panel live inside a Shadow DOM to isolate their styles from host websites. The page-level active-field outline is the only styling applied directly to the host page.
 
 ## Privacy and permissions
 
@@ -92,16 +107,15 @@ For a different provider, add its API hostname as an `@connect` entry in the use
 The project has no build step or third-party runtime dependencies.
 
 - `promptify.user.js` — installable, self-contained userscript.
-- `DESIGN_DIRECTION.md` — visual direction for the later interface phase.
-- `TEST_PLAN.md` — manual smoke-test checklist for editor, undo, positioning, and provider compatibility.
+- `DESIGN_DIRECTION.md` — visual design principles.
+- `TEST_PLAN.md` — manual smoke-test checklist for editor, positioning, history, and provider compatibility.
 - `CHANGELOG.md` — notable version changes.
 
 ## Roadmap
 
-1. Validate editor detection, visible-area positioning, and safe replacement across common AI chat editors.
+1. Validate editor detection, visible-area positioning, history controls, and safe replacement across common AI chat editors.
 2. Add provider-specific adapters only where real-world testing demonstrates a need.
 3. Refine prompt-improvement behaviour and introduce optional rewrite controls.
-4. Design the interface in the Polydex-inspired direction captured in `DESIGN_DIRECTION.md`.
 
 ## License
 
