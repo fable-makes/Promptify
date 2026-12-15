@@ -27,7 +27,8 @@ Use the accent sparingly for the primary action and meaningful interaction state
 - Enabled history icons should remain clear; disabled icons should be muted but still legible.
 - Use SVG icons with a consistent stroke weight, optical alignment, and accessible labels/tooltips. The primary action uses a tuning/sliders motif rather than a generic directional arrow.
 - Lock the primary action to a fixed width; during a rewrite, show a 14px CSS spinner and the concise label **Refining…**. Keep status feedback outside the toolbar's layout so its width never changes.
-- Position the toolbar with an 8px base gap plus a 12px clearance allowance for editable nodes inset inside larger host composer containers; aim for a visible 6–8px gap from the outer composer border.
+- Align the toolbar 8px inside the nearest rounded composer edge so it sits flush-left rather than centred over nearby disclaimer copy.
+- Preserve the 20px vertical offset from the detected editable node to account for inset editor nodes; visually verify the outer composer clearance on each supported site.
 
 ## Active editor treatment
 
@@ -61,7 +62,9 @@ Prefer a matte background with a translucent 1px white border, a subtle inset to
 - Press feedback should feel tactile but brief (a small scale or vertical settle).
 - During prompt rewriting, keep the primary action width stable and use a crisp 14px spinner with a 2px ring and white leading arc beside **Refining…**; do not add a second loading message beside the settings control.
 - Show success and error feedback in a separate toast so the toolbar never expands or shifts.
-- Respect `prefers-reduced-motion` and remove non-essential animation for users who request it.
+- After a rewrite, Undo, or Redo, use a restrained 650ms periwinkle toolbar pulse and a temporary left-to-right sheen over the rounded composer; remove the overlay when finished.
+- Fade replacement text from 0.4 to 1 opacity over 220ms, without leaving inline styles on the host editor.
+- Respect `prefers-reduced-motion` and remove non-essential animation for users who request it, including the replacement sweep and text entrance.
 
 ## Avoid
 
