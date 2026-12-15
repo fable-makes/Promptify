@@ -1,50 +1,71 @@
 # Promptify — interface design direction
 
-The current interface is a first visual implementation of the Polydex-inspired direction. Keep future refinements consistent with these principles.
+Promptify's interface takes a restrained, Polydex-inspired approach: a compact creative utility with precise surfaces, quiet hierarchy, and tactile interaction.
 
 ## Overall feel
 
-Modern, clean, utility-first creative software. The interface should feel like a considered desktop tool: precise, tactile, dependable, and human rather than futuristic or overly corporate.
+Modern, clean, utility-first creative software. The interface should feel like a considered desktop tool: precise, dependable, and human rather than futuristic or overly corporate.
 
 ## Palette
 
-- Main surface: deep matte charcoal around `#17181C`.
-- Raised surfaces: slightly lighter charcoal around `#202127`.
-- Borders: quiet neutral gray around `#363943`.
-- Primary text: near-white `#F2F3F6`.
-- Secondary text: cool muted gray around `#A0A5B0`.
-- Accent: periwinkle / indigo-blue around `#697BD0` to `#7889DC`.
+- Toolbar and settings surfaces: charcoal around `#18181B`.
+- Recessed form controls: darker near-black around `#121214`.
+- Subtle raised surfaces: around `#202024`.
+- Hairline borders: translucent white around 8–10% opacity.
+- Primary text: near-white `#F4F4F5`.
+- Secondary text: cool muted gray around `#A1A1AA` to `#71717A`.
+- Accent: periwinkle / indigo-blue around `#6675DC` to `#7482E2`.
 
-Use the accent sparingly for the primary action, active focus, and meaningful interaction states. Avoid broad blue fills, large glowing areas, or gradient backgrounds.
+Use the accent sparingly for the main action, active editor outline, and meaningful interaction states. Avoid large glowing areas or gradient backgrounds.
+
+## Toolbar composition
+
+- Keep the primary **Supercharge prompt** action visually dominant.
+- Group Undo and Redo as simple icon buttons, without a nested bordered container.
+- Separate the primary action, history controls, and settings with fine vertical hairlines.
+- Use consistent 30px control heights and compact 6px corner radii.
+- Enabled history icons should remain clear; disabled icons should be muted but still legible.
+- Use SVG icons with a consistent stroke weight, optical alignment, and accessible labels/tooltips.
+- Keep the toolbar floating 8px above the visible editor edge whenever there is room.
+
+## Active editor treatment
+
+The host editor should remain visually dominant. Use a single, fine 1px periwinkle outline with a small offset to identify the active field. Avoid thick rectangles and multiple stacked glow rings that compete with the website's own focus treatment.
+
+## Settings panel
+
+- Use the same charcoal material, fine translucent border, soft deep shadow, and subtle top-edge highlight as the toolbar.
+- Separate the title/version row from the form with a hairline divider and deliberate bottom padding.
+- Keep field labels compact, uppercase, and tracked, around 10.5–11px.
+- Keep a clear 6px label-to-control gap and 14–16px between field groups.
+- Recess text inputs and selects against the panel surface, with a very subtle inner shadow.
+- Replace the native select arrow with a small aligned SVG chevron.
+- Keep the API key masked by default, with an optional accessible reveal control.
+- Keep Close and Save buttons the same height and proportion; Save shares the toolbar's periwinkle material and top-edge highlight.
+- Maintain at least an 8px gap between the panel and toolbar.
 
 ## Typography
 
-Use Inter or the system sans-serif stack as the dependable baseline. Keep headings confident and compact, supporting copy quiet, and controls readable at small sizes. Use weight and spacing—not all-caps labels everywhere—to create hierarchy.
+Use Inter, Plus Jakarta Sans, and system sans-serif fallbacks. Keep action text around 12.5–13px at medium or semibold weights. Use optical alignment and modest negative tracking rather than heavy bolding.
 
 ## Surfaces and depth
 
-Prefer matte charcoal surfaces with fine borders and restrained translucency. A small amount of backdrop blur can separate the floating toolbar from the page without turning it into a glass panel. Shadows should be soft and local. The subtle periwinkle glow belongs on the primary action's hover/focus state, not as a constant ambient effect.
-
-## Shape and spacing
-
-Use crisp alignment, compact controls, and moderate corner radii. The toolbar should feel like a single coherent utility surface. Group related history controls together and separate them gently from the primary action. Avoid oversized dashboard elements.
+Prefer a matte background with a translucent 1px white border, a subtle inset top highlight, and a deep but local drop shadow. The primary button can have a slightly brighter top-edge highlight. Avoid chalky gray borders, nested card-on-card treatments, and heavy blur.
 
 ## Motion and feedback
 
-- Toolbar and settings panel enter with a short, slight vertical movement and fade.
-- Hover feedback should brighten the control and add a small, local lift.
-- Press feedback should settle the control back into the surface.
-- Disabled Undo/Redo controls should remain visible but clearly unavailable.
+- Toolbar and settings panel enter with a 150ms fade and 4px vertical settle.
+- Hover feedback should brighten controls and add a small local surface lift.
+- Press feedback should feel tactile but brief (a small scale or vertical settle).
+- During prompt rewriting, keep the primary action width stable and use a very subtle periwinkle processing pulse.
 - Respect `prefers-reduced-motion` and remove non-essential animation for users who request it.
-
-Motion should communicate state, never distract from writing.
 
 ## Avoid
 
 - Sci-fi HUD styling, neon, scanlines, circuit motifs, and animated grids.
 - Purple-blue gradients, sparkles, or generic "AI magic" decoration.
 - Large bloom/glow effects, excessive rounded cards, and oversized panels.
-- Visual treatments that compete with the prompt editor itself.
+- Thick focus rectangles that compete with the AI site's own editor styling.
 
 ## Design principle
 
