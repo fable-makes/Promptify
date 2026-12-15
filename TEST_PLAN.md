@@ -4,8 +4,8 @@ Run these checks after installing the userscript in Tampermonkey. Record browser
 
 ## 1. Detection, focus and positioning
 
-- [ ] A standard `textarea` receives a fine 1px active outline and toolbar.
-- [ ] A standard `contenteditable="true"` element receives the active outline and toolbar.
+- [ ] A standard `textarea` receives the floating toolbar without any Promptify outline or class added to the host page.
+- [ ] A standard `contenteditable="true"` element receives the toolbar without changing its native focus styling.
 - [ ] An ARIA `role="textbox"` editor is detected.
 - [ ] Clicking a different prompt field moves the highlight and toolbar to that field.
 - [ ] Clicking elsewhere removes the highlight and hides the toolbar.
@@ -17,7 +17,11 @@ Run these checks after installing the userscript in Tampermonkey. Record browser
 ## 2. Toolbar and history controls
 
 - [ ] The primary action, Undo, Redo, Settings and status remain aligned at common viewport widths.
-- [ ] The toolbar uses simple dividers without a nested box around Undo/Redo.
+- [ ] The toolbar uses a pill-shaped outer surface, pill primary action, and circular 28px history/settings controls.
+- [ ] The toolbar sits 8px above the visible editor edge when there is sufficient room and does not overlap the host border.
+- [ ] The primary action uses a tuning/sliders SVG icon rather than a directional arrow.
+- [ ] During a rewrite, the primary action shows a 14px spinner and **Refining…** without changing the toolbar's width.
+- [ ] The separate status toast does not affect toolbar dimensions or overlap the primary action.
 - [ ] Enabled Undo/Redo controls are legible; disabled controls remain visible and muted.
 - [ ] Undo and Redo buttons have accessible labels and meaningful titles.
 - [ ] Undo and Redo work by pointer interaction without keyboard shortcuts.
@@ -35,7 +39,10 @@ Run these checks after installing the userscript in Tampermonkey. Record browser
 - [ ] Settings title/version row is visually separated from the form.
 - [ ] Labels, fields, and helper text have clear spacing and hierarchy.
 - [ ] Inputs appear recessed relative to the panel.
-- [ ] Rewrite style dropdown uses a correctly aligned custom chevron.
+- [ ] Six rewrite styles appear in a compact segmented selector.
+- [ ] The segmented selector responds to pointer selection and arrow/Home/End keyboard navigation.
+- [ ] The active rewrite style persists after saving and reopening settings.
+- [ ] The settings footer has a subtle top divider.
 - [ ] API key is masked by default.
 - [ ] Show/hide API key toggles visibility without modifying the saved value.
 - [ ] Close and Save settings buttons have consistent dimensions.
