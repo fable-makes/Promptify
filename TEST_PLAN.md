@@ -4,7 +4,7 @@ Run these checks after installing the userscript in Tampermonkey. Record browser
 
 ## 1. Detection, focus and positioning
 
-- [ ] A standard `textarea` receives the active outline and toolbar.
+- [ ] A standard `textarea` receives a fine 1px active outline and toolbar.
 - [ ] A standard `contenteditable="true"` element receives the active outline and toolbar.
 - [ ] An ARIA `role="textbox"` editor is detected.
 - [ ] Clicking a different prompt field moves the highlight and toolbar to that field.
@@ -13,25 +13,35 @@ Run these checks after installing the userscript in Tampermonkey. Record browser
 - [ ] The toolbar tracks nested scroll containers and window/visual-viewport scrolling.
 - [ ] If an editor is taller than its visible scroll container, the toolbar anchors to the visible intersection rather than an off-screen edge.
 - [ ] The toolbar hides when the editor is fully clipped or outside the viewport, then returns when it becomes visible again.
-- [ ] Editor resize, multiline expansion, and IME composition keep the toolbar positioned correctly.
 
-## 2. Toolbar UI and history
+## 2. Toolbar and history controls
 
-- [ ] The redesigned toolbar remains visually isolated from the host website.
-- [ ] The primary action, Undo, Redo, status and Settings remain visible and correctly aligned at common viewport widths.
-- [ ] Undo and Redo buttons have accessible labels and meaningful tooltips.
-- [ ] Both history buttons are disabled when there is no applicable history.
+- [ ] The primary action, Undo, Redo, Settings and status remain aligned at common viewport widths.
+- [ ] The toolbar uses simple dividers without a nested box around Undo/Redo.
+- [ ] Enabled Undo/Redo controls are legible; disabled controls remain visible and muted.
+- [ ] Undo and Redo buttons have accessible labels and meaningful titles.
+- [ ] Undo and Redo work by pointer interaction without keyboard shortcuts.
 - [ ] A successful Promptify rewrite enables Undo.
-- [ ] Undo restores the previous text exactly and enables Redo.
-- [ ] Redo reapplies the rewritten text and enables Undo.
+- [ ] Undo restores previous text and enables Redo.
+- [ ] Redo reapplies the rewrite and enables Undo.
 - [ ] Multiple rewrite steps can be undone and redone one at a time.
 - [ ] Applying a new rewrite after undo clears the redo branch.
 - [ ] Manual editing prevents an unsafe history jump.
 - [ ] Controls become disabled while a rewrite request is in progress.
 - [ ] Hover, press, focus-visible and reduced-motion states behave correctly.
-- [ ] Toolbar buttons work with pointer interaction and do not require keyboard shortcuts.
 
-## 3. Rewrite and provider validation
+## 3. Settings panel
+
+- [ ] Settings title/version row is visually separated from the form.
+- [ ] Labels, fields, and helper text have clear spacing and hierarchy.
+- [ ] Inputs appear recessed relative to the panel.
+- [ ] Rewrite style dropdown uses a correctly aligned custom chevron.
+- [ ] API key is masked by default.
+- [ ] Show/hide API key toggles visibility without modifying the saved value.
+- [ ] Close and Save settings buttons have consistent dimensions.
+- [ ] The settings panel maintains an 8px gap from the toolbar whether positioned above or below it.
+
+## 4. Rewrite and provider validation
 
 - [ ] Empty prompt produces a helpful message and does not call the provider.
 - [ ] Prompt exceeding 100,000 characters is rejected before a request is sent.
@@ -46,7 +56,7 @@ Run these checks after installing the userscript in Tampermonkey. Record browser
 - [ ] Remote HTTP endpoints, embedded URL credentials, and URL fragments are rejected.
 - [ ] Oversized API responses and rewritten outputs are rejected gracefully.
 
-## 4. Privacy and website compatibility
+## 5. Privacy and website compatibility
 
 - [ ] No request is sent simply by focusing an editor.
 - [ ] Only the active prompt text is sent after the user clicks **Supercharge prompt**.
