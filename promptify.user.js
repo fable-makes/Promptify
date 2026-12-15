@@ -351,11 +351,13 @@
     if (!status) return;
     status.textContent = message;
     status.style.display = message ? 'block' : 'none';
+    schedulePosition();
     clearTimeout(statusTimer);
     if (duration > 0) {
       statusTimer = setTimeout(() => {
         status.textContent = '';
         status.style.display = 'none';
+        schedulePosition();
       }, duration);
     }
   };
@@ -368,10 +370,11 @@
       return;
     }
 
-    const height = 40;
     const gap = 8;
     toolbar.style.display = 'flex';
-    const width = toolbar.getBoundingClientRect().width || 230;
+    const toolbarBounds = toolbar.getBoundingClientRect();
+    const height = toolbarBounds.height || 46;
+    const width = toolbarBounds.width || 230;
     const left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8));
 
     // Anchor to the visible intersection, not the editor's potentially clipped full bounds.
