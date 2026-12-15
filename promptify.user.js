@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Promptify
 // @namespace    https://github.com/fable-makes/Promptify
-// @version      0.4.6
+// @version      0.4.7
 // @description  Improve prompts directly inside AI chat inputs.
 // @author       fable-makes
 // @match        http://*/*
@@ -31,7 +31,7 @@
 (() => {
   'use strict';
 
-  const VERSION = '0.4.6';
+  const VERSION = '0.4.7';
   const MAX_PROMPT_LENGTH = 100000;
   const MAX_RESPONSE_LENGTH = 100000;
   const MAX_HISTORY_STEPS = 25;
@@ -85,6 +85,11 @@
   let statusTimer = null;
   let sweepOverlay = null;
   let sweepCleanupTimer = null;
+  let processingOverlay = null;
+  let processingLight = null;
+  let processingField = null;
+  let processingAnimation = null;
+  let processingCleanupTimer = null;
   let toolbarPulseTimer = null;
   let toolbarPulseAnimation = null;
   let positionFrame = 0;
@@ -316,9 +321,12 @@
       '#toolbar,#panel{--pf-bg:#18181b;--pf-raised:#202024;--pf-border:rgba(255,255,255,.09);--pf-text:#f4f4f5;--pf-muted:#a1a1aa;--pf-accent:#6675dc;color:var(--pf-text);font-family:Inter,"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:12.5px;line-height:1.45;letter-spacing:0;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;}',
       '#toolbar{position:fixed;z-index:2;display:none;align-items:center;gap:5px;min-height:40px;padding:4px;pointer-events:auto;background:rgba(24,24,27,.97);border:1px solid rgba(255,255,255,.1);border-radius:9999px;box-shadow:0 8px 24px -4px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.09);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);animation:pf-enter .15s cubic-bezier(.16,1,.3,1) both;}',
       '@keyframes pf-enter{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}',
-      '#toolbar.is-complete-static{border-color:rgba(102,117,224,.75);box-shadow:0 0 18px rgba(102,117,224,.35),0 8px 24px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.09);}',
+      '#toolbar.is-complete-static{border-color:rgba(102,117,224,.9);box-shadow:0 0 24px rgba(102,117,224,.48),0 8px 24px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.09);}',
       '.pf-sweep-overlay{position:fixed;z-index:1;overflow:hidden;pointer-events:none;opacity:0;will-change:opacity,box-shadow;}',
-      '.pf-sweep-light{position:absolute;inset:0;background:linear-gradient(90deg,transparent 0%,rgba(102,117,224,.14) 50%,transparent 100%);opacity:0;transform:translateX(-105%);will-change:opacity,transform;}',
+      '.pf-sweep-light{position:absolute;inset:0;background:linear-gradient(90deg,transparent 0%,rgba(102,117,224,.2) 50%,transparent 100%);opacity:0;transform:translateX(-105%);will-change:opacity,transform;}',
+      '.pf-processing-overlay{background:rgba(102,117,224,.045);box-shadow:inset 0 0 0 1px rgba(102,117,224,.24);}',
+      '.pf-processing-light{position:absolute;top:-22%;bottom:-22%;left:0;width:44%;background:linear-gradient(90deg,transparent 0%,rgba(102,117,224,.05) 18%,rgba(146,157,255,.29) 50%,rgba(102,117,224,.05) 82%,transparent 100%);filter:blur(5px);opacity:0;will-change:opacity,transform;pointer-events:none;}',
+      '.pf-completion-overlay{background:transparent;}',
       'button{font:inherit;cursor:pointer;}',
       '#improve{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:172px;min-width:172px;max-width:172px;height:30px;flex:0 0 172px;padding:0 10px;border:1px solid rgba(255,255,255,.12);border-radius:9999px;background:linear-gradient(180deg,#7080EB 0%,#5867D6 100%);color:#fff;font-size:12.5px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 2px 8px rgba(92,107,192,.35);transition:filter .16s ease,box-shadow .18s ease,transform .16s ease;}',
       '#improve:hover:not(:disabled){filter:brightness(1.055);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 3px 11px rgba(92,107,192,.38);}',
@@ -472,6 +480,92 @@
     }
   };
 
+  const positionFeedbackOverlay = (overlay, field) => {
+    if (!overlay || !field?.isConnected) return false;
+    const container = getComposerContainer(field);
+    const bounds = getVisibleRect(container) || container.getBoundingClientRect();
+    if (!bounds || bounds.width < 2 || bounds.height < 2) {
+      overlay.style.display = 'none';
+      return false;
+    }
+
+    overlay.style.display = 'block';
+    overlay.style.left = bounds.left + 'px';
+    overlay.style.top = bounds.top + 'px';
+    overlay.style.width = Math.max(0, bounds.right - bounds.left) + 'px';
+    overlay.style.height = Math.max(0, bounds.bottom - bounds.top) + 'px';
+    overlay.style.borderRadius = getComputedStyle(container).borderRadius || 'inherit';
+    return true;
+  };
+
+  // This loop runs while the rewrite request is in flight. The translucent band
+  // moves over the prompt without intercepting typing, clicks, or selection.
+  const startProcessingFeedback = (field) => {
+    if (!shadow || !field?.isConnected) return;
+    stopProcessingFeedback();
+
+    const overlay = document.createElement('div');
+    const light = document.createElement('div');
+    overlay.className = 'pf-sweep-overlay pf-processing-overlay';
+    light.className = 'pf-processing-light';
+    overlay.appendChild(light);
+    shadow.appendChild(overlay);
+
+    processingOverlay = overlay;
+    processingLight = light;
+    processingField = field;
+    positionFeedbackOverlay(overlay, field);
+
+    const reducedMotion = Boolean(
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
+
+    if (reducedMotion || typeof light.animate !== 'function') {
+      overlay.style.opacity = '1';
+      light.style.opacity = '.7';
+      return;
+    }
+
+    overlay.animate(
+      [{ opacity: 0.35 }, { opacity: 1 }],
+      { duration: 260, easing: 'ease-out' }
+    );
+    processingAnimation = light.animate([
+      { transform: 'translateX(-125%)', opacity: 0 },
+      { transform: 'translateX(-8%)', opacity: 1, offset: 0.42 },
+      { transform: 'translateX(165%)', opacity: 0 }
+    ], {
+      duration: 1450,
+      easing: 'ease-in-out',
+      iterations: Infinity
+    });
+  };
+
+  const stopProcessingFeedback = () => {
+    const overlay = processingOverlay;
+    if (!overlay) return;
+
+    const lightAnimation = processingAnimation;
+    processingOverlay = null;
+    processingLight = null;
+    processingField = null;
+    processingAnimation = null;
+    lightAnimation?.cancel();
+    clearTimeout(processingCleanupTimer);
+
+    if (typeof overlay.animate === 'function' &&
+        !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      const fade = overlay.animate(
+        [{ opacity: Number.parseFloat(getComputedStyle(overlay).opacity) || 1 }, { opacity: 0 }],
+        { duration: 180, easing: 'ease-out' }
+      );
+      fade.onfinish = () => overlay.remove();
+      processingCleanupTimer = setTimeout(() => overlay.remove(), 260);
+    } else {
+      overlay.remove();
+    }
+  };
+
   const playCompletionFeedback = (field) => {
     if (!field?.isConnected) return;
 
@@ -479,20 +573,18 @@
       window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
     );
 
-    // Use the Web Animations API directly so the completion pulse is independent
-    // of the toolbar's entrance animation and CSS class timing.
+    // Longer, brighter toolbar pulse for a clearer completion signal.
     if (toolbar) {
       clearTimeout(toolbarPulseTimer);
       toolbarPulseAnimation?.cancel();
       toolbar.classList.remove('is-complete-static');
 
       if (reducedMotion) {
-        // Keep a brief, non-moving confirmation visible for reduced-motion users.
         toolbar.classList.add('is-complete-static');
         toolbarPulseTimer = setTimeout(() => {
           toolbar.classList.remove('is-complete-static');
           toolbarPulseTimer = null;
-        }, 650);
+        }, 950);
       } else if (typeof toolbar.animate === 'function') {
         toolbarPulseAnimation = toolbar.animate([
           {
@@ -500,15 +592,15 @@
             boxShadow: '0 8px 24px -4px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.09)'
           },
           {
-            borderColor: 'rgba(102,117,224,.75)',
-            boxShadow: '0 0 18px rgba(102,117,224,.35), 0 8px 24px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.09)',
-            offset: 0.3
+            borderColor: 'rgba(102,117,224,.92)',
+            boxShadow: '0 0 26px rgba(102,117,224,.48), 0 8px 24px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.09)',
+            offset: 0.28
           },
           {
             borderColor: 'rgba(255,255,255,.1)',
             boxShadow: '0 8px 24px -4px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.09)'
           }
-        ], { duration: 650, easing: 'ease-out' });
+        ], { duration: 950, easing: 'ease-out' });
       }
     }
 
@@ -516,21 +608,45 @@
     if (sweepOverlay) sweepOverlay.remove();
     clearTimeout(sweepCleanupTimer);
 
-    const container = getComposerContainer(field);
-    const bounds = getVisibleRect(container) || container.getBoundingClientRect();
-    const computed = getComputedStyle(container);
-    const overlay = document.createElement('div');
-    const light = document.createElement('div');
-    overlay.className = 'pf-sweep-overlay';
+    // Reuse the live processing overlay to make the loading sheen flow straight
+    // into the final replacement sweep instead of flashing or starting over.
+    let overlay = processingOverlay && processingField === field ? processingOverlay : null;
+    let light = overlay ? processingLight : null;
+    let currentTransform = 'translateX(-125%)';
+    let currentOpacity = 0;
+
+    if (overlay && light) {
+      currentTransform = getComputedStyle(light).transform || currentTransform;
+      currentOpacity = Number.parseFloat(getComputedStyle(light).opacity) || 0;
+      processingAnimation?.cancel();
+      clearTimeout(processingCleanupTimer);
+      processingOverlay = null;
+      processingLight = null;
+      processingField = null;
+      processingAnimation = null;
+    } else {
+      if (processingOverlay) stopProcessingFeedback();
+      const container = getComposerContainer(field);
+      const bounds = getVisibleRect(container) || container.getBoundingClientRect();
+      overlay = document.createElement('div');
+      light = document.createElement('div');
+      overlay.className = 'pf-sweep-overlay';
+      light.className = 'pf-sweep-light';
+      overlay.style.left = bounds.left + 'px';
+      overlay.style.top = bounds.top + 'px';
+      overlay.style.width = Math.max(0, bounds.right - bounds.left) + 'px';
+      overlay.style.height = Math.max(0, bounds.bottom - bounds.top) + 'px';
+      overlay.style.borderRadius = getComputedStyle(container).borderRadius || 'inherit';
+      overlay.appendChild(light);
+      shadow.appendChild(overlay);
+      currentTransform = 'translateX(-105%)';
+      currentOpacity = 0;
+    }
+
+    overlay.className = 'pf-sweep-overlay pf-completion-overlay';
+    overlay.style.background = 'transparent';
+    overlay.style.boxShadow = 'none';
     light.className = 'pf-sweep-light';
-    overlay.style.left = bounds.left + 'px';
-    overlay.style.top = bounds.top + 'px';
-    overlay.style.width = Math.max(0, bounds.right - bounds.left) + 'px';
-    overlay.style.height = Math.max(0, bounds.bottom - bounds.top) + 'px';
-    // Copy the rounded composer shape to a temporary sibling in Promptify's Shadow DOM.
-    overlay.style.borderRadius = computed.borderRadius || 'inherit';
-    overlay.appendChild(light);
-    shadow.appendChild(overlay);
     sweepOverlay = overlay;
 
     const cleanup = () => {
@@ -541,29 +657,27 @@
     };
 
     if (reducedMotion || typeof overlay.animate !== 'function' || typeof light.animate !== 'function') {
-      // Reduced-motion and fallback mode retain a still periwinkle inset cue, then clean up.
       overlay.style.opacity = '1';
-      overlay.style.boxShadow = 'inset 0 0 0 1px rgba(102,117,224,.45)';
-      sweepCleanupTimer = setTimeout(cleanup, 650);
+      overlay.style.boxShadow = 'inset 0 0 0 1px rgba(102,117,224,.55)';
+      light.style.opacity = '0';
+      sweepCleanupTimer = setTimeout(cleanup, 950);
       return;
     }
 
     const ring = overlay.animate([
-      { opacity: 0, boxShadow: 'inset 0 0 0 1px rgba(102,117,224,0)' },
-      { opacity: 1, boxShadow: 'inset 0 0 0 1px rgba(102,117,224,.45)', offset: 0.16 },
-      { opacity: 1, boxShadow: 'inset 0 0 0 1px rgba(102,117,224,.45)', offset: 0.42 },
+      { opacity: 0.25, boxShadow: 'inset 0 0 0 1px rgba(102,117,224,0)' },
+      { opacity: 1, boxShadow: 'inset 0 0 0 1px rgba(102,117,224,.58)', offset: 0.18 },
+      { opacity: 1, boxShadow: 'inset 0 0 0 1px rgba(102,117,224,.58)', offset: 0.5 },
       { opacity: 0, boxShadow: 'inset 0 0 0 1px rgba(102,117,224,0)' }
-    ], { duration: 650, easing: 'ease-out' });
+    ], { duration: 950, easing: 'ease-out' });
 
     light.animate([
-      { transform: 'translateX(-105%)', opacity: 0 },
-      { transform: 'translateX(-72%)', opacity: 0.9, offset: 0.12 },
-      { transform: 'translateX(105%)', opacity: 0 }
-    ], { duration: 550, easing: 'ease-out' });
+      { transform: currentTransform, opacity: Math.max(0, currentOpacity) },
+      { transform: 'translateX(165%)', opacity: 0 }
+    ], { duration: 820, easing: 'ease-out' });
 
     ring.onfinish = cleanup;
-    // Fallback cleanup covers tabs suspended before animationend/finish can run.
-    sweepCleanupTimer = setTimeout(cleanup, 900);
+    sweepCleanupTimer = setTimeout(cleanup, 1250);
   };
 
   const positionToolbar = () => {
@@ -611,6 +725,9 @@
         return;
       }
       positionToolbar();
+      if (processingOverlay && processingField?.isConnected) {
+        positionFeedbackOverlay(processingOverlay, processingField);
+      }
       if (panel?.style.display === 'block' && toolbar?.style.display !== 'none') {
         positionPanel();
       }
@@ -1080,6 +1197,7 @@
     }
 
     setBusy(true);
+    startProcessingFeedback(target);
 
     try {
       const rewritten = await requestRewrite(original, { apiKey, endpoint, model, mode });
@@ -1100,6 +1218,9 @@
       showStatus(error.message || 'Could not improve prompt', 6500);
     } finally {
       setBusy(false);
+      // On success the processing overlay has been consumed by the completion sweep.
+      // On errors or cancelled insertions, fade it away without leaving residue.
+      stopProcessingFeedback();
     }
   };
 
