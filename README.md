@@ -13,6 +13,7 @@ Promptify is a lightweight Tampermonkey userscript that works alongside AI chat 
 - Provides dedicated **Undo** and **Redo** buttons with up to 25 Promptify history steps per editor.
 - Uses a pill-shaped floating toolbar, circular icon controls, a fixed-width refining action, and a separate status toast.
 - Adds a restrained periwinkle completion sweep and text entrance after rewrites, Undo, and Redo.
+- Places success/error status messages above the toolbar so they do not cover the prompt field.
 - Offers six rewrite styles in a keyboard-accessible segmented selector.
 - Keeps keyboard shortcuts as optional conveniences; the visible history buttons work independently.
 - Stores provider settings in Tampermonkey script storage.
@@ -79,7 +80,7 @@ The Undo and Redo toolbar buttons are the primary controls and work without shor
 
 ## Interface direction
 
-The interface uses a restrained Polydex-inspired direction: matte charcoal surfaces, translucent hairline borders, crisp geometric typography, and a periwinkle accent reserved for the primary action. The floating toolbar uses pill geometry, circular history/settings controls, a tuning-sliders icon, and a fixed-width **Refining…** state with a compact CSS spinner. Status messages appear in a separate toast and never change the toolbar's width. The settings panel has a separated title bar, compact technical labels, recessed inputs, a segmented six-style selector, and an API-key reveal control. Motion is short and purposeful, with subtle surface highlights and responsive hover/press feedback. Reduced-motion preferences are respected.
+The interface uses a restrained Polydex-inspired direction: matte charcoal surfaces, translucent hairline borders, crisp geometric typography, and a periwinkle accent reserved for the primary action. The floating toolbar uses pill geometry, circular history/settings controls, a tuning-sliders icon, and a fixed-width **Refining…** state with a compact CSS spinner. Status messages appear in a separate toast above the toolbar (or below the composer when space is limited) and never change the toolbar's width. The settings panel has a separated title bar, compact technical labels, recessed inputs, a segmented six-style selector, and an API-key reveal control. Motion is short and purposeful, with subtle surface highlights and responsive hover/press feedback. Reduced-motion preferences are respected.
 
 The toolbar, status toast, settings panel, and temporary completion sheen live inside a Shadow DOM to isolate their styles from host websites. Promptify does not add outlines, classes, or persistent styling to the host editor. The short text entrance uses the Web Animations API and leaves no inline style behind.
 
