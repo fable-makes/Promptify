@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Promptify
 // @namespace    https://github.com/fable-makes/Promptify
-// @version      0.4.5
+// @version      0.4.6
 // @description  Improve prompts directly inside AI chat inputs.
 // @author       fable-makes
 // @match        http://*/*
@@ -31,7 +31,7 @@
 (() => {
   'use strict';
 
-  const VERSION = '0.4.5';
+  const VERSION = '0.4.6';
   const MAX_PROMPT_LENGTH = 100000;
   const MAX_RESPONSE_LENGTH = 100000;
   const MAX_HISTORY_STEPS = 25;
@@ -821,25 +821,30 @@
 
   const buildMessages = (prompt, mode) => {
     const instructions = {
-      Balanced: 'Make the prompt clear, structured, specific, and easy to act on without making it unnecessarily long.',
-      Detailed: 'Add useful structure, clarify expected depth and deliverables, and make implicit requirements explicit only when strongly implied.',
-      Concise: 'Make the prompt as concise as possible while preserving all meaningful context, requirements, and constraints.',
-      Professional: 'Use a polished, precise, professional tone while preserving the user’s natural intent.',
-      Technical: 'Use precise technical language, and clarify inputs, outputs, assumptions, constraints, and acceptance criteria where relevant.',
-      Creative: 'Strengthen the creative direction, tone, and useful descriptive detail without making the prompt generic or over-prescriptive.'
+      Balanced: 'Make the smallest set of meaningful changes needed to make the prompt clearer and more effective for an AI model.',
+      Detailed: 'Preserve all task-relevant detail and clarify only requirements that are already present or unmistakably implied. Do not turn the prompt into a longer specification or add generic checklists.',
+      Concise: 'Use the fewest words that preserve the full intent, context, and constraints. Remove repetition and anything that does not help the model perform the task.',
+      Professional: 'Use clear, direct, natural language. Avoid corporate, formal, or document-like phrasing unless the user explicitly wants that tone.',
+      Technical: 'Preserve exact technical details and make necessary constraints unambiguous. Do not add generic engineering practices, assumptions, or acceptance criteria.',
+      Creative: 'Make the creative intent and desired result clearer while preserving the user’s voice. Avoid adding decorative adjectives, generic creative language, or excessive direction.'
     };
 
     return [
       {
         role: 'system',
         content: [
-          'You are Promptify, a precise prompt editor.',
-          'Rewrite the user’s prompt so another AI assistant can understand and fulfil it more effectively.',
-          'Preserve the original intent, point of view, voice, requirements, constraints, named entities, and important details.',
-          'Improve clarity, structure, specificity, and actionability. Resolve ambiguity only when the original provides enough information.',
-          'Do not invent facts, context, preferences, requirements, citations, or personal details.',
-          'Do not answer, execute, or comment on the prompt. Return only the rewritten prompt, with no preamble or explanation.',
-          'If the prompt is already effective, make only small worthwhile improvements.',
+          'You are Promptify, an editor that optimizes instructions for execution by an AI model.',
+          'Treat the input as a prompt to improve for an AI assistant, not as prose to polish for a human reader.',
+          'Make the smallest set of changes that materially improves the model’s ability to understand and complete the request.',
+          'Make the requested action or outcome clear. Preserve the user’s intent, voice, relevant context, constraints, named entities, tools, requested format, and deliverables.',
+          'Keep every instruction grounded in the input. Do not invent facts, features, platforms, assets, deadlines, metrics, preferences, assumptions, acceptance criteria, or deliverables.',
+          'Do not expand the scope, add an unrequested role or persona, or insert generic best practices such as accessibility, responsiveness, testing, security, citations, or deployment unless the user asked for them or they are essential to the stated task.',
+          'Default to concise, direct plain language. Do not add headings such as Task, Context, Design Direction, Requirements, or Deliverable; do not add bold text, bullets, numbering, markdown, code fences, or labels merely to make the prompt look organised.',
+          'Use minimal structure only when the input already has distinct requirements or the task is genuinely complex and a small amount of structure makes the instructions easier for an AI model to follow. Never turn a simple request into a multi-section brief or specification.',
+          'Keep the length proportional to the task. For a simple request, normally return one or two clear sentences close to the original length. For a complex request, retain the necessary detail but remove repetition and non-operational wording.',
+          'Prefer direct instructions over descriptions of what a human should write or prepare. Preserve any output format or formatting explicitly requested by the user; do not impose one.',
+          'Do not answer or execute the prompt. Return only the improved prompt, with no preamble, explanation, quotation marks, or closing note.',
+          'If the original is already clear and effective, leave it unchanged or make only a minimal improvement.',
           'Style guidance: ' + (instructions[mode] || instructions.Balanced)
         ].join(' ')
       },
@@ -868,7 +873,7 @@
 
     const payload = {
       model,
-      temperature: 0.45,
+      temperature: 0.25,
       messages: buildMessages(prompt, settings.mode)
     };
 
