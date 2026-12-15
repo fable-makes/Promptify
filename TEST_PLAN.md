@@ -18,9 +18,9 @@ Run these checks after installing the userscript in Tampermonkey. Record browser
 
 - [ ] The primary action, Undo, Redo, Settings and status remain aligned at common viewport widths.
 - [ ] The toolbar uses a pill-shaped outer surface, pill primary action, and circular 28px history/settings controls.
-- [ ] The toolbar sits 8px above the visible editor edge when there is sufficient room and does not overlap the host border.
+- [ ] The toolbar includes the additional 12px clearance above the detected editable node and sits roughly 6–8px above the outer composer border without overlap.
 - [ ] The primary action uses a tuning/sliders SVG icon rather than a directional arrow.
-- [ ] During a rewrite, the primary action shows a 14px spinner and **Refining…** without changing the toolbar's width.
+- [ ] During a rewrite, the primary action shows a 14px spinner with a 2px ring (`rgba(255,255,255,.25)`) and white leading arc beside **Refining…**, without changing the toolbar's width.
 - [ ] The separate status toast does not affect toolbar dimensions or overlap the primary action.
 - [ ] Enabled Undo/Redo controls are legible; disabled controls remain visible and muted.
 - [ ] Undo and Redo buttons have accessible labels and meaningful titles.
@@ -39,7 +39,7 @@ Run these checks after installing the userscript in Tampermonkey. Record browser
 - [ ] Settings title/version row is visually separated from the form.
 - [ ] Labels, fields, and helper text have clear spacing and hierarchy.
 - [ ] Inputs appear recessed relative to the panel.
-- [ ] Six rewrite styles appear in a compact segmented selector.
+- [ ] Six rewrite styles appear in a compact segmented selector with 5px inner padding and 6px gaps in both directions.
 - [ ] The segmented selector responds to pointer selection and arrow/Home/End keyboard navigation.
 - [ ] The active rewrite style persists after saving and reopening settings.
 - [ ] The settings footer has a subtle top divider.
