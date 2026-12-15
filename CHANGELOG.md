@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.4 — 2026-12-15
+
+### Polished
+- Anchored the toolbar flush-left to the nearest rounded composer container with an 8px inset, reducing collision with centred ChatGPT disclaimer text while preserving the existing vertical clearance.
+- Added a 650ms periwinkle toolbar pulse and a temporary left-to-right sheen with a fading inset ring over the rounded prompt container after rewrites, Undo, and Redo.
+- Added a 220ms text opacity entrance on replacement; it uses the Web Animations API and leaves no inline style behind.
+- Respects reduced-motion preferences and removes the temporary overlay after the animation.
+
 ## 0.4.3 — 2026-12-15
 
 ### Polished
