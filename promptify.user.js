@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Promptify
 // @namespace    https://github.com/fable-makes/Promptify
-// @version      0.4.1
+// @version      0.4.2
 // @description  Improve prompts directly inside AI chat inputs.
 // @author       fable-makes
 // @match        http://*/*
@@ -31,7 +31,7 @@
 (() => {
   'use strict';
 
-  const VERSION = '0.4.1';
+  const VERSION = '0.4.2';
   const MAX_PROMPT_LENGTH = 100000;
   const MAX_RESPONSE_LENGTH = 100000;
   const MAX_HISTORY_STEPS = 25;
@@ -79,6 +79,7 @@
   let shadow = null;
   let toolbar = null;
   let panel = null;
+  let statusToast = null;
   let activeField = null;
   let busy = false;
   let statusTimer = null;
@@ -248,12 +249,7 @@
   const addStyles = () => {
     if (host) return;
 
-    // This small page-level rule is the only styling applied to host-page elements.
-    const pageStyle = document.createElement('style');
-    pageStyle.id = 'promptify-page-style';
-    pageStyle.textContent = '.promptify-active{outline:1px solid rgba(102,117,224,.62)!important;outline-offset:2px!important;}';
-    document.documentElement.appendChild(pageStyle);
-
+    // Promptify leaves host editor styling untouched; only the floating UI is rendered.
     host = document.createElement('div');
     host.id = 'promptify-root';
     host.style.cssText = 'position:fixed;inset:0;z-index:2147483647;pointer-events:none;width:0;height:0;';
@@ -264,36 +260,44 @@
       ':host{color-scheme:dark;}',
       '*{box-sizing:border-box;}',
       '#toolbar,#panel{--pf-bg:#18181b;--pf-raised:#202024;--pf-border:rgba(255,255,255,.09);--pf-text:#f4f4f5;--pf-muted:#a1a1aa;--pf-accent:#6675dc;color:var(--pf-text);font-family:Inter,"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:12.5px;line-height:1.45;letter-spacing:0;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;}',
-      '#toolbar{position:fixed;z-index:2;display:none;align-items:center;gap:6px;min-height:42px;padding:5px;pointer-events:auto;background:rgba(24,24,27,.96);border:1px solid rgba(255,255,255,.09);border-radius:8px;box-shadow:0 8px 24px -4px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);animation:pf-enter .15s cubic-bezier(.16,1,.3,1) both;}',
+      '#toolbar{position:fixed;z-index:2;display:none;align-items:center;gap:5px;min-height:40px;padding:4px;pointer-events:auto;background:rgba(24,24,27,.97);border:1px solid rgba(255,255,255,.1);border-radius:9999px;box-shadow:0 8px 24px -4px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.09);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);animation:pf-enter .15s cubic-bezier(.16,1,.3,1) both;}',
       '@keyframes pf-enter{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}',
       'button{font:inherit;cursor:pointer;}',
-      '#improve{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:138px;height:30px;padding:0 12px;border:1px solid rgba(255,255,255,.1);border-radius:6px;background:#6675dc;color:#fff;font-size:12.5px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 2px 8px rgba(67,79,151,.2);transition:background .16s ease,box-shadow .18s ease,transform .16s ease;}',
-      '#improve:hover:not(:disabled){background:#7482e2;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 3px 12px rgba(102,117,224,.24);}',
-      '#improve:active:not(:disabled){transform:scale(.97);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 4px rgba(67,79,151,.2);}',
-      '#improve:disabled{opacity:.72;cursor:wait;}',
+      '#improve{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:160px;min-width:160px;max-width:160px;height:30px;flex:0 0 160px;padding:0 10px;border:1px solid rgba(255,255,255,.12);border-radius:9999px;background:linear-gradient(180deg,#7080EB 0%,#5867D6 100%);color:#fff;font-size:12.5px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 2px 8px rgba(92,107,192,.35);transition:filter .16s ease,box-shadow .18s ease,transform .16s ease;}',
+      '#improve:hover:not(:disabled){filter:brightness(1.055);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 3px 11px rgba(92,107,192,.38);}',
+      '#improve:active:not(:disabled){transform:scale(.98);filter:brightness(.98);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 1px 4px rgba(67,79,151,.25);}',
+      '#improve:disabled{opacity:1;cursor:wait;}',
+      '.pf-action-icon{display:grid;place-items:center;width:14px;height:14px;flex:0 0 14px;}',
+      '.pf-spinner{display:none;width:14px;height:14px;flex:0 0 14px;border:1.6px solid rgba(255,255,255,.38);border-top-color:#fff;border-radius:50%;animation:pf-spin .72s linear infinite;}',
+      '#toolbar.is-busy .pf-action-icon{display:none;}#toolbar.is-busy .pf-spinner{display:inline-block;}',
+      '@keyframes pf-spin{to{transform:rotate(360deg);}}',
       '#toolbar.is-busy #improve{animation:pf-working 1.8s ease-in-out infinite;}',
-      '@keyframes pf-working{0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 2px 8px rgba(67,79,151,.16);}50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 2px 12px rgba(102,117,224,.3);}}',
+      '@keyframes pf-working{0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 2px 8px rgba(92,107,192,.26);}50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 2px 11px rgba(92,107,192,.4);}}',
       '.pf-separator{width:1px;height:16px;margin:0 2px;background:rgba(255,255,255,.08);flex:0 0 1px;}',
       '.pf-history{display:flex;align-items:center;gap:3px;padding:0;background:transparent;border:0;border-radius:0;}',
-      '#undo,#redo,#settings{display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:6px;background:transparent;color:#a1a1aa;transition:background .15s ease,color .15s ease,transform .15s ease,box-shadow .15s ease;flex:0 0 30px;}',
-      '#undo:hover:not(:disabled),#redo:hover:not(:disabled),#settings:hover{background:rgba(255,255,255,.06);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.035);}',
-      '#undo:active:not(:disabled),#redo:active:not(:disabled),#settings:active{transform:scale(.97);}',
+      '#undo,#redo,#settings{display:grid;place-items:center;width:28px;height:28px;flex:0 0 28px;padding:0;border:0;border-radius:50%;background:transparent;color:#a1a1aa;transition:background .15s ease,color .15s ease,transform .15s ease,box-shadow .15s ease;}',
+      '#undo:hover:not(:disabled),#redo:hover:not(:disabled),#settings:hover{background:rgba(255,255,255,.07);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.035);}',
+      '#undo:active:not(:disabled),#redo:active:not(:disabled),#settings:active{transform:scale(.94);}',
       '#undo:disabled,#redo:disabled{color:#71717a;opacity:.72;cursor:default;box-shadow:none;}',
-      'button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #8493e5;outline-offset:2px;}',
-      '#status{display:none;max-width:132px;padding:0 3px;color:#c4c9d8;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
+      'button:focus-visible,input:focus-visible,[data-mode]:focus-visible{outline:2px solid #8493e5;outline-offset:2px;}',
+      '#status{position:fixed;z-index:4;display:none;max-width:min(320px,calc(100vw - 24px));padding:8px 11px;border:1px solid rgba(255,255,255,.1);border-radius:10px;background:rgba(28,28,32,.98);color:#e4e4e7;font-size:11.5px;line-height:1.45;white-space:normal;overflow-wrap:anywhere;box-shadow:0 8px 24px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.06);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);pointer-events:none;}',
       '#panel{position:fixed;z-index:3;display:none;width:min(340px,calc(100vw - 24px));padding:16px;pointer-events:auto;background:rgba(24,24,27,.97);border:1px solid rgba(255,255,255,.1);border-radius:8px;box-shadow:0 16px 40px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);animation:pf-enter .15s cubic-bezier(.16,1,.3,1) both;}',
       '.heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.06);}',
       '.brand{font-size:15px;font-weight:600;letter-spacing:-.025em;color:#f4f4f5;}.version{color:#71717a;font-size:10.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;}',
       '.field{display:block;margin-top:15px;}.field>span:first-child{display:block;margin-bottom:6px;color:#a1a1aa;font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;}',
-      '.field input,.field select{width:100%;height:36px;padding:0 10px;border:1px solid rgba(255,255,255,.08);border-radius:5px;outline:none;background:#121214;color:#f4f4f5;font:inherit;box-shadow:inset 0 1px 2px rgba(0,0,0,.4);transition:border-color .15s ease,box-shadow .15s ease;}',
-      '.field input:focus,.field select:focus{border-color:#6675e0;box-shadow:0 0 0 2px rgba(102,117,224,.16),inset 0 1px 2px rgba(0,0,0,.32);}',
-      '.field select{appearance:none;-webkit-appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2714%27 height=%2714%27 viewBox=%270 0 16 16%27 fill=%27none%27%3E%3Cpath d=%27m4 6 4 4 4-4%27 stroke=%27%23949AA6%27 stroke-width=%271.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;background-size:14px;}',
+      '.field input{width:100%;height:36px;padding:0 10px;border:1px solid rgba(255,255,255,.08);border-radius:5px;outline:none;background:#121214;color:#f4f4f5;font:inherit;box-shadow:inset 0 1px 2px rgba(0,0,0,.4);transition:border-color .15s ease,box-shadow .15s ease;}',
+      '.field input:focus{border-color:#6675e0;box-shadow:0 0 0 2px rgba(102,117,224,.16),inset 0 1px 2px rgba(0,0,0,.32);}',
+      '.pf-segmented{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:4px;border:1px solid rgba(255,255,255,.055);border-radius:11px;background:#111113;box-shadow:inset 0 1px 2px rgba(0,0,0,.42);}',
+      '.pf-mode-option{min-width:0;height:28px;padding:0 5px;border:1px solid transparent;border-radius:9999px;background:transparent;color:#85858f;font-size:11.5px;font-weight:500;white-space:nowrap;transition:background .15s ease,color .15s ease,border-color .15s ease,box-shadow .15s ease;}',
+      '.pf-mode-option:hover{color:#e4e4e7;background:rgba(255,255,255,.035);}',
+      '.pf-mode-option.is-active{background:#26262b;border-color:rgba(255,255,255,.07);color:#f4f4f5;box-shadow:inset 0 1px 0 rgba(255,255,255,.055),0 1px 2px rgba(0,0,0,.22);}',
+      '.pf-mode-option:active{transform:scale(.98);}',
       '.pf-key-wrap{position:relative;display:block;}',
       '.pf-key-wrap input{padding-right:42px;}',
       '.pf-reveal{position:absolute;top:4px;right:5px;display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:4px;background:transparent;color:#858b97;cursor:pointer;transition:background .15s ease,color .15s ease;}',
       '.pf-reveal:hover{background:rgba(255,255,255,.06);color:#f4f4f5;}',
       '.note{margin:16px 0 0;padding-top:12px;border-top:1px solid rgba(255,255,255,.06);color:#71717a;font-size:11.5px;line-height:1.45;}',
-      '.actions{display:flex;justify-content:flex-end;gap:7px;margin-top:16px;}',
+      '.actions{display:flex;justify-content:flex-end;gap:7px;margin-top:16px;padding-top:12px;border-top:1px solid rgba(255,255,255,.06);}',
       '.secondary,.save{height:32px;padding:0 14px;border:1px solid transparent;border-radius:6px;font-size:12.5px;font-weight:500;transition:background .15s ease,border-color .15s ease,transform .15s ease,box-shadow .15s ease;}',
       '.secondary{background:rgba(255,255,255,.05);color:#d4d4d8;border-color:rgba(255,255,255,.08);}.secondary:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.12);}',
       '.save{background:#6675dc;color:white;border-color:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 2px 8px rgba(67,79,151,.18);}.save:hover{background:#7482e2;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 3px 12px rgba(102,117,224,.24);}',
@@ -305,8 +309,9 @@
     toolbar.id = 'toolbar';
     toolbar.innerHTML = [
       '<button id="improve" type="button" aria-label="Supercharge prompt">',
-      '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 8h10M8 3.5 12.5 8 8 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-      '<span>Supercharge prompt</span></button>',
+      '<span class="pf-action-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 4.5h10M3 11.5h10M6 2.5v4M10 9.5v4" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/><circle cx="6" cy="6.5" r="1.15" fill="#7080EB" stroke="currentColor" stroke-width="1.1"/><circle cx="10" cy="9.5" r="1.15" fill="#7080EB" stroke="currentColor" stroke-width="1.1"/></svg></span>',
+      '<span class="pf-spinner" aria-hidden="true"></span>',
+      '<span class="pf-action-label">Supercharge prompt</span></button>',
       '<span class="pf-separator" aria-hidden="true"></span>',
       '<div class="pf-history" role="group" aria-label="Prompt history">',
       '<button id="undo" type="button" title="Undo last Promptify change" aria-label="Undo last Promptify change" disabled>',
@@ -319,8 +324,7 @@
       '<span class="pf-separator" aria-hidden="true"></span>',
       '<button id="settings" type="button" title="Settings" aria-label="Promptify settings">',
       '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6.7 2.2h2.6l.35 1.55c.4.14.76.35 1.08.62l1.52-.42 1.3 2.25-1.17 1.08c.06.43.06.87 0 1.3l1.17 1.08-1.3 2.25-1.52-.42c-.32.27-.68.48-1.08.62L9.3 13.7H6.7l-.35-1.55a4.4 4.4 0 0 1-1.08-.62l-1.52.42-1.3-2.25 1.17-1.08a4.7 4.7 0 0 1 0-1.3L2.45 6.24l1.3-2.25 1.52.42c.32.27.68-.48 1.08-.62L6.7 2.2Z" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/><circle cx="8" cy="7.95" r="1.8" stroke="currentColor" stroke-width="1.1"/></svg>',
-      '</button>',
-      '<span id="status" role="status" aria-live="polite"></span>'
+      '</button>'
     ].join('');
 
     panel = document.createElement('section');
@@ -331,9 +335,9 @@
       '<label class="field"><span>API ENDPOINT</span><input name="endpoint" type="url" spellcheck="false" placeholder="https://openrouter.ai/api/v1/chat/completions"></label>',
       '<label class="field"><span>MODEL</span><input name="model" type="text" spellcheck="false" placeholder="openrouter/free"></label>',
       '<label class="field"><span>API KEY</span><span class="pf-key-wrap"><input name="apiKey" type="password" autocomplete="off" placeholder="Paste your provider API key"><button class="pf-reveal" type="button" data-action="toggle-key" title="Show API key" aria-label="Show API key"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1.5 8s2.2-4 6.5-4 6.5 4 6.5 4-2.2 4-6.5 4S1.5 8 1.5 8Z" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="8" r="1.8" stroke="currentColor" stroke-width="1.3"/></svg></button></span></label>',
-      '<label class="field"><span>REWRITE STYLE</span><select name="mode">',
-      MODES.map((mode) => '<option value="' + mode + '">' + mode + '</option>').join(''),
-      '</select></label>',
+      '<div class="field"><span>REWRITE STYLE</span><div class="pf-segmented" role="radiogroup" aria-label="Rewrite style">',
+      MODES.map((mode) => '<button class="pf-mode-option' + (mode === DEFAULTS.mode ? ' is-active' : '') + '" type="button" role="radio" aria-checked="' + (mode === DEFAULTS.mode ? 'true' : 'false') + '" tabindex="' + (mode === DEFAULTS.mode ? '0' : '-1') + '" data-mode="' + mode + '">' + mode + '</button>').join(''),
+      '</div></div>',
       '<p class="note">Uses an OpenAI-compatible chat-completions API. Your prompt is sent only when you choose Supercharge. The key is stored in Tampermonkey local script storage.</p>',
       '<div class="actions"><button class="secondary" type="button" data-action="close">Close</button><button class="save" type="button" data-action="save">Save settings</button></div>'
     ].join('');
@@ -349,23 +353,45 @@
     toolbar.querySelector('#settings').addEventListener('click', toggleSettings);
     panel.addEventListener('pointerdown', (event) => event.stopPropagation());
     panel.addEventListener('click', handlePanelClick);
+    panel.addEventListener('keydown', handleModeKeydown);
 
-    shadow.append(style, toolbar, panel);
+    statusToast = document.createElement('div');
+    statusToast.id = 'status';
+    statusToast.setAttribute('role', 'status');
+    statusToast.setAttribute('aria-live', 'polite');
+
+    shadow.append(style, toolbar, panel, statusToast);
     document.documentElement.appendChild(host);
   };
 
+  const positionStatusToast = () => {
+    if (!statusToast || statusToast.style.display === 'none') return;
+    const toolbarBounds = toolbar?.getBoundingClientRect();
+    if (!toolbarBounds || toolbar.style.display === 'none') {
+      statusToast.style.left = '12px';
+      statusToast.style.top = '12px';
+      return;
+    }
+    const toastBounds = statusToast.getBoundingClientRect();
+    const left = Math.max(8, Math.min(toolbarBounds.left, window.innerWidth - toastBounds.width - 8));
+    let top = toolbarBounds.bottom + 8;
+    if (top + toastBounds.height > window.innerHeight - 8) {
+      top = Math.max(8, toolbarBounds.top - toastBounds.height - 8);
+    }
+    statusToast.style.left = left + 'px';
+    statusToast.style.top = top + 'px';
+  };
+
   const showStatus = (message, duration = 3200) => {
-    const status = toolbar?.querySelector('#status');
-    if (!status) return;
-    status.textContent = message;
-    status.style.display = message ? 'block' : 'none';
-    schedulePosition();
+    if (!statusToast) return;
+    statusToast.textContent = message;
+    statusToast.style.display = message ? 'block' : 'none';
+    positionStatusToast();
     clearTimeout(statusTimer);
     if (duration > 0) {
       statusTimer = setTimeout(() => {
-        status.textContent = '';
-        status.style.display = 'none';
-        schedulePosition();
+        statusToast.textContent = '';
+        statusToast.style.display = 'none';
       }, duration);
     }
   };
@@ -395,6 +421,7 @@
 
     toolbar.style.left = left + 'px';
     toolbar.style.top = top + 'px';
+    positionStatusToast();
   };
 
   // Coalesce multiple input/scroll/resize notifications into one layout read per frame.
@@ -429,16 +456,13 @@
 
   const activateField = (element) => {
     if (!isEditable(element) || !isVisible(element)) return;
-    if (activeField && activeField !== element) activeField.classList.remove('promptify-active');
     activeField = element;
-    element.classList.add('promptify-active');
     observeActiveLayout();
     updateHistoryControls();
     schedulePosition();
   };
 
   const deactivate = () => {
-    activeField?.classList.remove('promptify-active');
     activeField = null;
     resizeObserver?.disconnect();
     updateHistoryControls();
@@ -483,11 +507,21 @@
     return value;
   };
 
+  const setSelectedMode = (mode) => {
+    const selected = MODES.includes(mode) ? mode : DEFAULTS.mode;
+    panel.querySelectorAll('[data-mode]').forEach((button) => {
+      const active = button.dataset.mode === selected;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-checked', String(active));
+      button.tabIndex = active ? 0 : -1;
+    });
+  };
+
   const loadSettingsIntoPanel = async () => {
     panel.querySelector('[name="endpoint"]').value = await storageGet(KEYS.endpoint, DEFAULTS.endpoint);
     panel.querySelector('[name="model"]').value = await storageGet(KEYS.model, DEFAULTS.model);
     panel.querySelector('[name="apiKey"]').value = await storageGet(KEYS.apiKey, '');
-    panel.querySelector('[name="mode"]').value = await storageGet(KEYS.mode, DEFAULTS.mode);
+    setSelectedMode(await storageGet(KEYS.mode, DEFAULTS.mode));
   };
 
   const positionPanel = () => {
@@ -513,8 +547,29 @@
     panel.querySelector('[name="endpoint"]').focus();
   };
 
+  const handleModeKeydown = (event) => {
+    const button = event.target instanceof Element ? event.target.closest('[data-mode]') : null;
+    if (!button) return;
+
+    const currentIndex = MODES.indexOf(button.dataset.mode);
+    let nextIndex = currentIndex;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') nextIndex = (currentIndex + 1) % MODES.length;
+    else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') nextIndex = (currentIndex - 1 + MODES.length) % MODES.length;
+    else if (event.key === 'Home') nextIndex = 0;
+    else if (event.key === 'End') nextIndex = MODES.length - 1;
+    else return;
+
+    event.preventDefault();
+    setSelectedMode(MODES[nextIndex]);
+    panel.querySelectorAll('[data-mode]')[nextIndex]?.focus();
+  };
+
   const handlePanelClick = async (event) => {
     const button = event.target instanceof Element ? event.target.closest('button') : null;
+    if (button?.hasAttribute('data-mode')) {
+      setSelectedMode(button.dataset.mode);
+      return;
+    }
     const action = button?.dataset.action;
 
     if (action === 'toggle-key') {
@@ -538,7 +593,6 @@
     const endpointInput = panel.querySelector('[name="endpoint"]');
     const modelInput = panel.querySelector('[name="model"]');
     const keyInput = panel.querySelector('[name="apiKey"]');
-    const modeInput = panel.querySelector('[name="mode"]');
 
     let endpoint;
     try { endpoint = validateEndpoint(endpointInput.value.trim()); }
@@ -565,7 +619,7 @@
         storageSet(KEYS.endpoint, endpoint),
         storageSet(KEYS.model, model),
         storageSet(KEYS.apiKey, apiKey),
-        storageSet(KEYS.mode, MODES.includes(modeInput.value) ? modeInput.value : DEFAULTS.mode)
+        storageSet(KEYS.mode, panel.querySelector('[data-mode][aria-checked="true"]')?.dataset.mode || DEFAULTS.mode)
       ]);
       panel.style.display = 'none';
       showStatus('Settings saved');
@@ -803,7 +857,7 @@
     toolbar.classList.toggle('is-busy', value);
     const button = toolbar.querySelector('#improve');
     button.disabled = value;
-    button.querySelector('span').textContent = value ? 'Improving…' : 'Supercharge prompt';
+    button.querySelector('.pf-action-label').textContent = value ? 'Refining…' : 'Supercharge prompt';
     updateHistoryControls();
   };
 
@@ -840,7 +894,6 @@
     }
 
     setBusy(true);
-    showStatus('Improving your prompt…', 0);
 
     try {
       const rewritten = await requestRewrite(original, { apiKey, endpoint, model, mode });
