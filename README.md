@@ -76,7 +76,7 @@ The Undo and Redo toolbar buttons are the primary controls and work without shor
 
 ## Interface direction
 
-The interface uses a restrained Polydex-inspired direction: matte charcoal surfaces, fine neutral borders, clear geometric typography, and a periwinkle accent reserved for the main action and focus feedback. Motion is short and purposeful, with a subtle toolbar entrance and responsive hover/press states. Reduced-motion preferences are respected.
+The interface uses a restrained Polydex-inspired direction: matte charcoal surfaces, translucent hairline borders, crisp geometric typography, and periwinkle accents reserved for primary actions and focus feedback. The toolbar uses simple dividers instead of nested control containers; disabled history icons remain legible. The active editor indicator is now a single fine outline rather than a thick glowing rectangle. The settings panel has a separated title bar, compact technical labels, recessed inputs, a custom select chevron, and an API-key reveal control. Motion is short and purposeful, with subtle surface highlights and responsive hover/press feedback. Reduced-motion preferences are respected.
 
 The toolbar and settings panel live inside a Shadow DOM to isolate their styles from host websites. The page-level active-field outline is the only styling applied directly to the host page.
 
