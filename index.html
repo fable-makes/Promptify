@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0F0F12">
+<link rel="icon" type="image/png" href="./assets/images/logo.png">
 <meta name="description" content="Promptify refines prompts in-place across ChatGPT, Claude and Gemini, using your own API key.">
 <title>Promptify — Say what you mean. Get more from AI.</title>
 <style>
@@ -132,6 +133,58 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:2px solid #A
 @media(max-width:680px){.page-shell{width:calc(100% - 32px)}.site-header{padding-top:16px}.nav-row{grid-template-columns:1fr auto}.nav-links{grid-column:1/-1;grid-row:2;justify-content:center;gap:28px;padding-top:15px}.nav-end{grid-column:2;grid-row:1}.nav-install{min-height:33px;padding-inline:12px}.hero{padding:57px 0 30px}.hero h1{font-size:clamp(41px,10vw,58px);max-width:560px}.hero-subhead{font-size:13px;line-height:1.7}.hero-ctas{margin-top:22px;gap:8px}.button{min-height:42px;padding-inline:15px;font-size:11px}.product-showcase{margin-top:40px}.app-topbar{height:42px;padding-inline:13px}.app-content{padding:20px 14px 16px}.toolbar-zone{margin-bottom:15px}.prompt-toolbar{width:100%;min-height:0;display:flex;flex-wrap:wrap;justify-content:center;gap:5px;padding:7px}.toolbar-brand{padding-right:6px;font-size:10px}.toolbar-divider{height:20px}.supercharge{height:34px;padding-inline:10px;font-size:10px}.toolbar-icon{width:29px;height:30px}.style-control{order:3;width:100%;justify-content:center;margin-top:2px}.style-option{flex:1}.prompt-input{min-height:120px;padding:13px 13px;font-size:12px}.composer-head{padding-inline:13px}.composer-bottom{padding-inline:11px}.preview-disclaimer{font-size:8px}.compatibility{gap:10px;margin-top:27px}.compatibility-label{width:100%;text-align:center}.compatibility-brand:not(:last-child):after{margin-left:10px}.workflow-section{padding:60px 0 48px}.workflow-heading{margin-bottom:18px}.workflow-scroll{margin-inline:-16px;padding-inline:16px}.workflow-stage{width:1000px;min-width:1000px;height:280px;grid-template-columns:repeat(4,210px)}.site-footer{flex-wrap:wrap;padding-bottom:20px}.footer-links{gap:14px}.footer-copy{order:3;width:100%}}
 @media(max-width:390px){.nav-links{gap:20px;font-size:11px}.hero h1{font-size:40px}.hero-ctas{gap:7px}.button{padding-inline:12px}.app-content{padding-inline:10px}.prompt-toolbar{gap:3px}.toolbar-brand{font-size:9px}.supercharge{padding-inline:8px}.style-option{padding-inline:5px;font-size:8px}.preview-disclaimer{align-items:flex-start;flex-direction:column;gap:5px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.wire-pulse{display:none!important}}
+
+/* Repository artwork: paths stay relative for local use and GitHub Pages. */
+.brand-image{display:block;height:24px;width:auto;object-fit:contain;flex:none}
+.footer-brand .brand-image{height:24px}
+.hero{isolation:isolate}
+.hero-backdrop{position:absolute;z-index:-1;inset:0 0 2%;pointer-events:none;background-image:linear-gradient(180deg,rgba(15,15,18,.06) 0%,rgba(15,15,18,.04) 48%,#0F0F12 100%),url("./assets/images/hero-horizon.png");background-size:100% 100%,cover;background-position:center bottom;background-repeat:no-repeat;opacity:.86;mask-image:linear-gradient(to bottom,transparent 0%,#000 12%,#000 78%,transparent 100%),linear-gradient(to right,transparent 0%,#000 9%,#000 91%,transparent 100%);mask-composite:intersect;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 12%,#000 78%,transparent 100%),linear-gradient(to right,transparent 0%,#000 9%,#000 91%,transparent 100%);-webkit-mask-composite:source-in}
+.hero:before{opacity:.78}
+.hero-dots{opacity:.54}
+.workflow-section{isolation:isolate;overflow:hidden}
+.workflow-artwork{position:absolute;z-index:-1;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(15,15,18,.58),rgba(15,15,18,.38) 46%,rgba(15,15,18,.72)),url("./assets/images/workflow-backdrop.png") center/cover no-repeat;opacity:.82;mask-image:linear-gradient(to bottom,transparent 0%,#000 11%,#000 86%,transparent 100%),linear-gradient(to right,transparent 0%,#000 6%,#000 94%,transparent 100%);mask-composite:intersect;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 11%,#000 86%,transparent 100%),linear-gradient(to right,transparent 0%,#000 6%,#000 94%,transparent 100%);-webkit-mask-composite:source-in}
+.workflow-section .page-shell{position:relative;z-index:1}
+.details-section{position:relative;isolation:isolate;overflow:hidden;padding:77px 0 33px;background:#0F0F12}
+.details-artwork{position:absolute;z-index:-1;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 45% at 50% 36%,rgba(102,117,224,.08),transparent 78%);opacity:.8}
+.details-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:25px;margin-bottom:25px}
+.details-heading .section-kicker{margin-bottom:12px}
+.details-heading h2{margin:0;font-size:clamp(29px,3.8vw,42px);font-weight:620;line-height:1.08;letter-spacing:-.06em}
+.details-heading p{margin:0 0 3px;color:#92929D;font-size:11px}
+.details-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.detail-card{position:relative;isolation:isolate;overflow:hidden;min-width:0;min-height:270px;padding:19px 18px 17px;border-radius:14px;background:rgba(20,20,24,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.10);box-shadow:0 14px 35px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.045)}
+.detail-card:before{content:"";position:absolute;z-index:-1;inset:-8%;pointer-events:none;background:url("./assets/images/details-accent.png") center/cover no-repeat;opacity:.18;mask-image:radial-gradient(ellipse 85% 80% at 50% 45%,#000 12%,transparent 100%);-webkit-mask-image:radial-gradient(ellipse 85% 80% at 50% 45%,#000 12%,transparent 100%)}
+.detail-card>*{position:relative}
+.detail-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:17px}
+.detail-index{color:#AAB2FF;font-size:9px;font-weight:750;letter-spacing:.12em}
+.detail-meta{color:#777783;font-size:8px;font-weight:750;letter-spacing:.13em}
+.detail-card h3{margin:0 0 6px;font-size:14px;letter-spacing:-.025em;font-weight:650}
+.detail-copy{margin:0 0 15px;color:#9A9AA6;font-size:10px;line-height:1.55;min-height:31px}
+.detail-pills{display:flex;gap:4px;padding:4px;margin-bottom:13px;border:1px solid rgba(255,255,255,.08);border-radius:8px;background:rgba(8,8,12,.45)}
+.detail-pills button{flex:1;min-width:0;padding:7px 5px;border:1px solid transparent;border-radius:5px;background:transparent;color:#92929F;font-size:9px;cursor:pointer;white-space:nowrap}
+.detail-pills button[aria-pressed="true"]{color:#E3E5FF;background:rgba(102,117,224,.22);border-color:rgba(153,164,255,.18)}
+.detail-output{min-height:88px;padding:10px 11px;border:1px solid rgba(255,255,255,.07);border-radius:8px;background:rgba(9,9,13,.58)}
+.detail-label{display:block;color:#777783;font-size:8px;font-weight:750;letter-spacing:.12em;margin-bottom:6px}
+.detail-output p{margin:0;color:#D5D5DF;font-size:10px;line-height:1.55}
+.detail-history-controls{display:flex;gap:7px;margin-bottom:13px}
+.detail-history-controls button{height:30px;padding:0 11px;border:1px solid rgba(255,255,255,.09);border-radius:7px;background:rgba(255,255,255,.045);color:#C9C9D3;font-size:9px;cursor:pointer}
+.detail-history-controls button:disabled{opacity:.3;cursor:default}
+.detail-version-output{min-height:88px}
+.detail-version-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;color:#A6A6B1;font-size:9px}
+.detail-version-head strong{color:#ADB5FF;font-size:8px;letter-spacing:.11em}
+.detail-settings{display:grid;gap:9px;padding:13px 11px;border:1px solid rgba(255,255,255,.07);border-radius:8px;background:rgba(9,9,13,.58)}
+.detail-settings>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.detail-settings .detail-label{margin:0}
+.detail-settings strong{max-width:65%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#D5D5DF;font-size:9px;font-weight:560}
+.detail-footnote{margin:10px 0 0;color:#797985;font-size:8px;line-height:1.5}
+.download-cta{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:15px;margin:43px 0 7px;padding:46px 20px 44px;text-align:center}
+.cta-backdrop{position:absolute;z-index:-1;inset:-9% -12%;pointer-events:none;background:linear-gradient(180deg,rgba(15,15,18,.16),rgba(15,15,18,.44)),url("./assets/images/cta-horizon.png") center/cover no-repeat;opacity:.88;mask-image:radial-gradient(ellipse 76% 88% at 50% 52%,#000 20%,rgba(0,0,0,.72) 62%,transparent 100%);-webkit-mask-image:radial-gradient(ellipse 76% 88% at 50% 52%,#000 20%,rgba(0,0,0,.72) 62%,transparent 100%)}
+.download-cta h2{position:relative;margin:0;color:#F2F2F7;font-size:clamp(25px,3.2vw,35px);line-height:1.1;letter-spacing:-.055em;font-weight:620}
+.download-cta .section-kicker{margin:0;color:#AAB2FF}
+.download-button{min-height:47px;padding-inline:23px;box-shadow:inset 0 1px rgba(255,255,255,.34),0 10px 30px rgba(70,82,190,.28)}
+.download-button span{display:inline-block;transition:transform .25s var(--ease)}
+.download-button:hover span{transform:translate(2px,-1px)}
+@media(max-width:900px){.details-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.detail-card:last-child{grid-column:1/-1;min-height:235px}}
+@media(max-width:680px){.details-section{padding-top:59px}.details-heading{align-items:flex-start;flex-direction:column;gap:9px}.details-grid{grid-template-columns:1fr}.detail-card,.detail-card:last-child{grid-column:auto;min-height:0}.detail-copy{min-height:0}.download-cta{margin-top:28px;padding:39px 12px 36px}.site-footer{gap:12px}.brand-image{height:24px}}
 </style>
 </head>
 <body>
@@ -144,7 +197,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:2px solid #A
 </svg>
 <header class="site-header page-shell">
   <div class="nav-row">
-    <a class="wordmark" href="#top" aria-label="Promptify home"><span class="brand-mark" aria-hidden="true"></span><span>Promptify</span></a>
+    <a class="wordmark" href="#top" aria-label="Promptify home"><img class="brand-image" src="./assets/images/logo.png" alt="" aria-hidden="true"><span>Promptify</span></a>
     <nav class="nav-links" aria-label="Main navigation">
       <a href="#workflow">How it works</a>
       <a href="#style-options">Styles</a>
@@ -156,17 +209,8 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:2px solid #A
 <main id="main">
 <section class="hero" id="top" aria-labelledby="hero-title">
   <div class="hero-dots" aria-hidden="true"></div>
-  <svg class="horizon-art" viewBox="0 0 1440 430" preserveAspectRatio="none" aria-hidden="true">
-    <defs>
-      <linearGradient id="ridge-one" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6675E0" stop-opacity=".22"/><stop offset=".56" stop-color="#323B82" stop-opacity=".10"/><stop offset="1" stop-color="#191C36" stop-opacity="0"/></linearGradient>
-      <linearGradient id="ridge-two" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8793F5" stop-opacity=".16"/><stop offset=".7" stop-color="#191C36" stop-opacity=".06"/><stop offset="1" stop-color="#0F0F12" stop-opacity="0"/></linearGradient>
-    </defs>
-    <path d="M-80 286 C170 184 340 170 520 228 C710 290 865 310 1035 224 C1200 140 1325 155 1520 252 L1520 430 L-80 430Z" fill="url(#ridge-one)" opacity=".62"/>
-    <path d="M-60 326 C170 246 360 214 560 266 C760 318 880 270 1040 210 C1190 154 1320 202 1510 300" fill="none" stroke="#6675E0" stroke-opacity=".17" stroke-width="2"/>
-    <path d="M-60 354 C190 268 365 260 560 298 C760 338 895 302 1055 250 C1210 200 1350 250 1510 330" fill="none" stroke="#8793F5" stroke-opacity=".12" stroke-width="1.4"/>
-    <path d="M-60 390 C210 326 385 310 585 334 C790 360 940 335 1090 295 C1260 250 1380 292 1510 365" fill="none" stroke="#323B82" stroke-opacity=".3" stroke-width="32" filter="url(#wire-blur)"/>
-    <path d="M-60 410 C200 374 390 354 600 370 C825 386 980 360 1150 330 C1290 306 1390 332 1510 390" fill="none" stroke="#191C36" stroke-opacity=".48" stroke-width="58" filter="url(#wire-blur)"/>
-  </svg>
+  <div class="hero-backdrop" aria-hidden="true"></div>
+
   <div class="page-shell hero-inner">
     <h1 id="hero-title">Say what you mean.<br><span>Get more from AI.</span></h1>
     <p class="hero-subhead">A lightweight userscript that sharpens your prompts in-place across ChatGPT, Claude, and Gemini—using your own API key.</p>
@@ -222,6 +266,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:2px solid #A
   </div>
 </section>
 <section class="workflow-section" id="workflow" aria-labelledby="workflow-title">
+  <div class="workflow-artwork" aria-hidden="true"></div>
   <div class="page-shell">
     <div class="workflow-heading"><span class="section-kicker">01 / HOW IT WORKS</span><h2 id="workflow-title">From draft to refined prompt.</h2></div>
     <div class="workflow-scroll" tabindex="0" aria-label="Scroll horizontally to view the four workflow steps">
@@ -269,9 +314,64 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:2px solid #A
     <div class="workflow-bottom"><span>Ready when you are.</span><a class="button button-primary" href="https://raw.githubusercontent.com/fable-makes/Promptify/main/promptify.user.js" target="_blank" rel="noopener noreferrer">Install Script ↗</a></div>
   </div>
 </section>
+<section class="details-section" id="details" aria-labelledby="details-title">
+  <div class="details-artwork" aria-hidden="true"></div>
+  <div class="page-shell">
+    <div class="details-heading">
+      <div><span class="section-kicker">02 / THE DETAILS</span><h2 id="details-title">The controls stay close.</h2></div>
+      <p>Small adjustments, right where you write.</p>
+    </div>
+    <div class="details-grid">
+      <article class="detail-card" aria-labelledby="detail-styles-title">
+        <div class="detail-card-top"><span class="detail-index">01</span><span class="detail-meta">REWRITE MODES</span></div>
+        <h3 id="detail-styles-title">Choose the right tone.</h3>
+        <p class="detail-copy">Start with a style. Keep the original intent.</p>
+        <div class="detail-pills" id="details-style-switcher" role="group" aria-label="Preview rewrite styles">
+          <button type="button" data-detail-style="Balanced" aria-pressed="true">Balanced</button>
+          <button type="button" data-detail-style="Concise" aria-pressed="false">Concise</button>
+          <button type="button" data-detail-style="Technical" aria-pressed="false">Technical</button>
+        </div>
+        <div class="detail-output"><span class="detail-label">SAMPLE OUTPUT</span><p id="details-style-sample" aria-live="polite">Write a Python script that reads a CSV, removes records without an email address, and saves the cleaned data to a new file.</p></div>
+      </article>
+      <article class="detail-card" aria-labelledby="detail-history-title">
+        <div class="detail-card-top"><span class="detail-index">02</span><span class="detail-meta">VERSION HISTORY</span></div>
+        <h3 id="detail-history-title">Nothing gets lost.</h3>
+        <p class="detail-copy">Move between the original and refined prompt.</p>
+        <div class="detail-history-controls">
+          <button id="details-undo" type="button" aria-label="Undo to original prompt">↶ Undo</button>
+          <button id="details-redo" type="button" aria-label="Redo to refined prompt" disabled>↷ Redo</button>
+        </div>
+        <div class="detail-output detail-version-output" id="details-version-box">
+          <div class="detail-version-head"><span id="details-version-label">Version 2</span><strong id="details-version-status">REFINED</strong></div>
+          <p id="details-version-text" aria-live="polite">Write a Python script using pandas to load a CSV, remove rows with missing email addresses, and save the cleaned records to a new file. Keep both file paths configurable.</p>
+        </div>
+      </article>
+      <article class="detail-card" aria-labelledby="detail-byok-title">
+        <div class="detail-card-top"><span class="detail-index">03</span><span class="detail-meta">BRING YOUR OWN KEY</span></div>
+        <h3 id="detail-byok-title">Your provider. Your key.</h3>
+        <p class="detail-copy">Connect the endpoint you already use.</p>
+        <div class="detail-pills provider-pills" id="details-provider-switcher" role="group" aria-label="Choose a provider">
+          <button type="button" data-detail-provider="OpenRouter" aria-pressed="true">OpenRouter</button>
+          <button type="button" data-detail-provider="OpenAI" aria-pressed="false">OpenAI</button>
+        </div>
+        <div class="detail-settings">
+          <div><span class="detail-label">API ENDPOINT</span><strong id="details-endpoint">openrouter.ai/api/v1</strong></div>
+          <div><span class="detail-label">API KEY</span><strong>••••••••••••••••</strong></div>
+        </div>
+        <p class="detail-footnote">Configured in the userscript. This page never collects your key.</p>
+      </article>
+    </div>
+    <div class="download-cta" id="install">
+      <div class="cta-backdrop" aria-hidden="true"></div>
+      <span class="section-kicker">READY WHEN YOU ARE</span>
+      <h2>Try Promptify on your next prompt.</h2>
+      <a class="button button-primary download-button" href="https://raw.githubusercontent.com/fable-makes/Promptify/main/promptify.user.js" target="_blank" rel="noopener noreferrer">Install Script <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+</section>
 </main>
 <footer class="page-shell site-footer">
-  <a class="footer-brand" href="#top"><span class="brand-mark" aria-hidden="true"></span>Promptify</a>
+  <a class="footer-brand" href="#top"><img class="brand-image" src="./assets/images/logo.png" alt="" aria-hidden="true">Promptify</a>
   <span class="footer-copy">Your prompt. Refined on your terms.</span>
   <nav class="footer-links" aria-label="Footer links"><a href="https://github.com/fable-makes/Promptify" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="https://raw.githubusercontent.com/fable-makes/Promptify/main/promptify.user.js" target="_blank" rel="noopener noreferrer">Install Script ↗</a></nav>
 </footer>
@@ -376,6 +476,50 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:2px solid #A
     previewVersion.textContent='Edited prompt';
     supercharge.querySelector('span').textContent='Supercharge prompt';
     composer.classList.remove('is-active');
+  });
+
+  // Compact demonstrations for the three details cards.
+  const detailSamples={
+    Balanced:'Write a Python script that reads a CSV, removes records without an email address, and saves the cleaned data to a new file.',
+    Concise:'Use pandas to remove rows without an email from a CSV, then save the cleaned file.',
+    Technical:'Load the CSV into a pandas DataFrame, filter null or empty email values, then export the remaining rows to a configurable output path.'
+  };
+  const detailsStyleGroup=document.getElementById('details-style-switcher');
+  const detailsStyleSample=document.getElementById('details-style-sample');
+  detailsStyleGroup.addEventListener('click',event=>{
+    const button=event.target.closest('[data-detail-style]');
+    if(!button)return;
+    detailsStyleGroup.querySelectorAll('[data-detail-style]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+    detailsStyleSample.textContent=detailSamples[button.dataset.detailStyle];
+  });
+  const detailVersions={
+    1:{label:'Version 1',status:'ORIGINAL',text:'Read a CSV file, remove rows without email addresses, and save a cleaned version.'},
+    2:{label:'Version 2',status:'REFINED',text:'Write a Python script using pandas to load a CSV, remove rows with missing email addresses, and save the cleaned records to a new file. Keep both file paths configurable.'}
+  };
+  let detailVersion=2;
+  const detailUndo=document.getElementById('details-undo');
+  const detailRedo=document.getElementById('details-redo');
+  const detailVersionLabel=document.getElementById('details-version-label');
+  const detailVersionStatus=document.getElementById('details-version-status');
+  const detailVersionText=document.getElementById('details-version-text');
+  function renderDetailVersion(){
+    const v=detailVersions[detailVersion];
+    detailVersionLabel.textContent=v.label;
+    detailVersionStatus.textContent=v.status;
+    detailVersionText.textContent=v.text;
+    detailUndo.disabled=detailVersion===1;
+    detailRedo.disabled=detailVersion===2;
+  }
+  detailUndo.addEventListener('click',()=>{detailVersion=1;renderDetailVersion();});
+  detailRedo.addEventListener('click',()=>{detailVersion=2;renderDetailVersion();});
+  const providerEndpoints={OpenRouter:'openrouter.ai/api/v1',OpenAI:'api.openai.com/v1'};
+  const providerGroup=document.getElementById('details-provider-switcher');
+  const providerEndpoint=document.getElementById('details-endpoint');
+  providerGroup.addEventListener('click',event=>{
+    const button=event.target.closest('[data-detail-provider]');
+    if(!button)return;
+    providerGroup.querySelectorAll('[data-detail-provider]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+    providerEndpoint.textContent=providerEndpoints[button.dataset.detailProvider];
   });
 
   // One light pulse traverses the three cubic-bezier wires in order.
