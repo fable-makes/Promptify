@@ -98,7 +98,7 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #9AA
 .workflow-scroll{position:relative;z-index:1;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-color:rgba(255,255,255,.18) transparent;scrollbar-width:thin}
 .workflow-stage{position:relative;width:1060px;min-width:1060px;height:276px;margin-inline:auto;padding:0 30px;display:grid;grid-template-columns:repeat(4,210px);justify-content:space-between;align-items:center;gap:0}
 .connector-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-.connector-glow{fill:none;stroke:rgba(111,126,238,.48);stroke-width:8;stroke-linecap:round;filter:url(#goo);opacity:.52}
+.connector-glow{fill:none;stroke:rgba(111,126,238,.42);stroke-width:6;stroke-linecap:round;filter:url(#goo);opacity:.44}
 .connector-line{fill:none;stroke:rgba(119,132,240,.58);stroke-width:1.5;stroke-linecap:round;stroke-dasharray:4 5}
 .connector-core{fill:none;stroke:rgba(159,169,255,.22);stroke-width:1;stroke-linecap:round}
 .pulse{position:absolute;z-index:3;top:0;left:0;width:8px;height:8px;border:1px solid rgba(235,238,255,.72);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0%,#D8DCFF 36%,#8997FF 100%);box-shadow:0 0 4px 1px rgba(145,157,255,.85),0 0 12px 3px rgba(102,117,224,.58);pointer-events:none;opacity:0;will-change:transform,opacity}
@@ -164,9 +164,9 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #9AA
 .footer-links a:hover{transform:translateY(-1px);color:#fff}
 .footer-copy{color:#777783}
 .download-cta{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;gap:17px;margin:40px 0 34px;padding:48px 20px 42px;text-align:center}
-.download-cta:before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:min(620px,100%);height:210px;transform:translate3d(-50%,-50%,0) scale(.92);border-radius:50%;background:radial-gradient(ellipse at center,rgba(102,117,224,.22) 0%,rgba(102,117,224,.09) 45%,transparent 74%);opacity:.72;pointer-events:none;animation:download-glow 4.8s ease-in-out infinite}
+.download-cta:before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:min(660px,100%);height:224px;transform:translate3d(-50%,-50%,0) scale(.92);border-radius:50%;background:radial-gradient(ellipse at center,rgba(102,117,224,.27) 0%,rgba(102,117,224,.11) 45%,transparent 74%);opacity:.78;pointer-events:none;animation:download-glow 5.2s ease-in-out infinite}
 .download-cta h2{margin:0;color:#F1F1F6;font-size:clamp(25px,3vw,34px);line-height:1.1;letter-spacing:-.055em;font-weight:590}
-.download-button{min-height:46px;padding-inline:21px;box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 10px 28px rgba(70,82,190,.32)}
+.download-button{min-height:49px;padding-inline:24px;box-shadow:inset 0 1px 0 rgba(255,255,255,.34),0 10px 28px rgba(70,82,190,.32),0 0 34px rgba(102,117,224,.14)}
 .download-button span{display:inline-block;transition:transform .25s var(--ease)}
 .download-button:hover span{transform:translate(2px,-1px)}
 @keyframes download-glow{0%,100%{transform:translate3d(-50%,-50%,0) scale(.92);opacity:.58}50%{transform:translate3d(-50%,-50%,0) scale(1.05);opacity:.95}}
@@ -233,21 +233,20 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #9AA
   <section class="workflow-section" id="workflow" aria-labelledby="workflow-title">
     <div class="page-shell">
       <div class="section-heading">
-        <div><span class="section-index">01 / HOW IT WORKS</span><h2 id="workflow-title">A clear path from prompt<br>to better instruction.</h2></div>
-        <p>Pick a style, refine on click, and undo whenever you need.</p>
+        <div><span class="section-index">01 / HOW IT WORKS</span><h2 id="workflow-title">What happens when<br>you refine a prompt.</h2></div>
       </div>
       <div class="workflow-shell">
-        <div class="workflow-topline"><span>Promptify / Node workflow</span><span class="canvas-status">Process overview</span></div>
+        <div class="workflow-topline"><span>Promptify / Node workflow</span><span class="canvas-status">Rewrites on click</span></div>
         <div class="workflow-scroll" tabindex="0" aria-label="Scrollable four-step workflow diagram">
           <div class="workflow-stage" id="workflow-stage">
             <svg class="connector-svg" viewBox="0 0 1060 276" preserveAspectRatio="none" aria-hidden="true">
-              <path class="connector-glow" d="M240 138 C256 138 278 132 293 138"/>
-              <path class="connector-glow" d="M503 138 C519 138 541 132 556 138"/>
-              <path class="connector-glow" d="M766 138 C782 138 804 132 819 138"/>
-              <path class="connector-line" id="path-one" d="M240 138 C256 138 278 132 293 138"/>
-              <path class="connector-line" id="path-two" d="M503 138 C519 138 541 132 556 138"/>
-              <path class="connector-line" id="path-three" d="M766 138 C782 138 804 132 819 138"/>
-              <path class="connector-core" d="M240 138 C256 138 278 132 293 138 M503 138 C519 138 541 132 556 138 M766 138 C782 138 804 132 819 138"/>
+              <path class="connector-glow" d="M240 138 C257 136 276 136 293 138"/>
+              <path class="connector-glow" d="M503 138 C520 136 539 136 556 138"/>
+              <path class="connector-glow" d="M766 138 C783 136 802 136 819 138"/>
+              <path class="connector-line" id="path-one" d="M240 138 C257 136 276 136 293 138"/>
+              <path class="connector-line" id="path-two" d="M503 138 C520 136 539 136 556 138"/>
+              <path class="connector-line" id="path-three" d="M766 138 C783 136 802 136 819 138"/>
+              <path class="connector-core" d="M240 138 C257 136 276 136 293 138 M503 138 C520 136 539 136 556 138 M766 138 C783 136 802 136 819 138"/>
             </svg>
             <span class="pulse" data-path="path-one" aria-hidden="true"></span><span class="pulse" data-path="path-two" aria-hidden="true"></span><span class="pulse" data-path="path-three" aria-hidden="true"></span>
             <article class="workflow-node">
@@ -325,8 +324,8 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #9AA
         </article>
       </div>
       <div class="download-cta" id="install">
-        <h2>Make your next prompt count.</h2>
-        <a class="button button-primary download-button" href="https://raw.githubusercontent.com/fable-makes/Promptify/main/promptify.user.js" target="_blank" rel="noopener noreferrer">Install Script <span aria-hidden="true">↗</span></a>
+        <h2>Try Promptify on your next prompt.</h2>
+        <a class="button button-primary download-button" href="https://raw.githubusercontent.com/fable-makes/Promptify/main/promptify.user.js" target="_blank" rel="noopener noreferrer">Install Promptify <span aria-hidden="true">↗</span></a>
       </div>
       <footer class="site-footer">
         <a class="footer-brand" href="#top"><span class="brand-symbol" aria-hidden="true"></span>Promptify</a>
