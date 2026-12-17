@@ -176,15 +176,24 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:2px solid #A
 .detail-settings .detail-label{margin:0}
 .detail-settings strong{max-width:65%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#D5D5DF;font-size:9px;font-weight:560}
 .detail-footnote{margin:10px 0 0;color:#797985;font-size:8px;line-height:1.5}
-.download-cta{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:15px;margin:43px 0 7px;padding:46px 20px 44px;text-align:center}
-.cta-backdrop{position:absolute;z-index:-1;inset:-9% -12%;pointer-events:none;background:linear-gradient(180deg,rgba(15,15,18,.16),rgba(15,15,18,.44)),url("./assets/images/cta-horizon.png") center/cover no-repeat;opacity:.88;mask-image:radial-gradient(ellipse 76% 88% at 50% 52%,#000 20%,rgba(0,0,0,.72) 62%,transparent 100%);-webkit-mask-image:radial-gradient(ellipse 76% 88% at 50% 52%,#000 20%,rgba(0,0,0,.72) 62%,transparent 100%)}
-.download-cta h2{position:relative;margin:0;color:#F2F2F7;font-size:clamp(25px,3.2vw,35px);line-height:1.1;letter-spacing:-.055em;font-weight:620}
-.download-cta .section-kicker{margin:0;color:#AAB2FF}
-.download-button{min-height:47px;padding-inline:23px;box-shadow:inset 0 1px rgba(255,255,255,.34),0 10px 30px rgba(70,82,190,.28)}
+.download-cta{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:clamp(24px,4vw,56px);min-height:264px;margin:54px 0 12px;padding:clamp(32px,4.8vw,56px) clamp(26px,5vw,58px);border:1px solid rgba(164,174,255,.2);border-radius:17px;background:#14141D;box-shadow:0 24px 65px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.08)}
+.cta-backdrop{position:absolute;z-index:-1;inset:0;pointer-events:none;background:linear-gradient(100deg,rgba(14,14,21,.96) 0%,rgba(14,15,24,.86) 43%,rgba(15,16,28,.48) 100%),radial-gradient(ellipse 62% 115% at 100% 50%,rgba(102,117,224,.25),transparent 72%),url("./assets/images/cta-horizon.png") center/cover no-repeat;opacity:.98}
+.download-cta:after{content:"";position:absolute;z-index:0;top:0;left:8%;right:8%;height:1px;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(179,187,255,.32),transparent)}
+.cta-content{position:relative;z-index:1;max-width:590px;display:flex;flex-direction:column;align-items:flex-start;gap:13px}
+.download-cta .section-kicker{display:flex;align-items:center;gap:9px;margin:0;color:#B5BCFF}
+.download-cta .section-kicker:before{content:"";width:19px;height:1px;background:#8995F5;box-shadow:0 0 10px rgba(137,149,245,.45)}
+.download-cta h2{max-width:560px;margin:0;color:#F5F5FA;font-size:clamp(32px,4.2vw,47px);line-height:1.04;letter-spacing:-.067em;font-weight:650}
+.cta-copy{max-width:515px;margin:0;color:#B0B0BD;font-size:13px;line-height:1.75}
+.cta-actions{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;gap:13px;flex:none}
+.cta-action-buttons{display:flex;align-items:center;gap:9px}
+.download-button{min-height:56px;min-width:190px;padding-inline:25px;font-size:13px;box-shadow:inset 0 1px rgba(255,255,255,.38),0 12px 32px rgba(70,82,190,.34)}
+.cta-github{min-height:50px;padding-inline:18px;font-size:11px}
+.cta-note{display:flex;align-items:center;gap:8px;color:#9999A7;font-size:10px}
+.cta-note:before{content:"";width:6px;height:6px;flex:none;border-radius:50%;background:#86D6A8;box-shadow:0 0 9px rgba(134,214,168,.42)}
 .download-button span{display:inline-block;transition:transform .25s var(--ease)}
 .download-button:hover span{transform:translate(2px,-1px)}
 @media(max-width:900px){.details-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.detail-card:last-child{grid-column:1/-1;min-height:235px}}
-@media(max-width:680px){.details-section{padding-top:59px}.details-heading{align-items:flex-start;flex-direction:column;gap:9px}.details-grid{grid-template-columns:1fr}.detail-card,.detail-card:last-child{grid-column:auto;min-height:0}.detail-copy{min-height:0}.download-cta{margin-top:28px;padding:39px 12px 36px}.site-footer{gap:12px}.brand-image{height:24px}}
+@media(max-width:680px){.details-section{padding-top:59px}.details-heading{align-items:flex-start;flex-direction:column;gap:9px}.details-grid{grid-template-columns:1fr}.detail-card,.detail-card:last-child{grid-column:auto;min-height:0}.detail-copy{min-height:0}.download-cta{align-items:flex-start;flex-direction:column;gap:22px;min-height:0;margin-top:30px;padding:31px 22px 26px}.cta-content{width:100%;gap:11px}.download-cta h2{font-size:clamp(31px,8vw,39px)}.cta-copy{font-size:12px}.cta-actions{width:100%;gap:12px}.cta-action-buttons{width:100%;flex-wrap:wrap}.download-button,.cta-github{flex:1;min-width:0}.site-footer{gap:12px}.brand-image{height:24px}}
 </style>
 </head>
 <body>
@@ -363,9 +372,18 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:2px solid #A
     </div>
     <div class="download-cta" id="install">
       <div class="cta-backdrop" aria-hidden="true"></div>
-      <span class="section-kicker">READY WHEN YOU ARE</span>
-      <h2>Try Promptify on your next prompt.</h2>
-      <a class="button button-primary download-button" href="https://raw.githubusercontent.com/fable-makes/Promptify/main/promptify.user.js" target="_blank" rel="noopener noreferrer">Install Script <span aria-hidden="true">↗</span></a>
+      <div class="cta-content">
+        <span class="section-kicker">BRING PROMPTIFY INTO YOUR WORKFLOW</span>
+        <h2>A better prompt starts here.</h2>
+        <p class="cta-copy">Refine what you write in ChatGPT, Claude and Gemini — right inside the composer.</p>
+      </div>
+      <div class="cta-actions">
+        <div class="cta-action-buttons">
+          <a class="button button-primary download-button" href="https://raw.githubusercontent.com/fable-makes/Promptify/main/promptify.user.js" target="_blank" rel="noopener noreferrer">Install Promptify <span aria-hidden="true">↗</span></a>
+          <a class="button button-secondary cta-github" href="https://github.com/fable-makes/Promptify" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a>
+        </div>
+        <span class="cta-note">Free userscript · Bring your own API key</span>
+      </div>
     </div>
   </div>
 </section>
