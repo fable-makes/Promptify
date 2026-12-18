@@ -642,9 +642,7 @@ html.is-wheel-smoothing{scroll-behavior:auto!important}
     target.scrollIntoView({behavior:motionPreference.matches?'auto':'smooth',block:'start'});
   });
 
-  // Ease discrete mouse-wheel steps instead of allowing the page to jump instantly.
-  // Fine trackpad input, touch, nested scrollers, editors and reduced-motion users
-  // retain their native scrolling behaviour.
+  // Ease discrete mouse-wheel steps. High-resolution trackpad input and touch stay native.
   let wheelTarget=window.scrollY;
   let wheelFrame=0;
   let wheelLastTime=0;
@@ -659,8 +657,8 @@ html.is-wheel-smoothing{scroll-behavior:auto!important}
     wheelLastTime=timestamp;
     const current=window.scrollY;
     const remaining=wheelTarget-current;
-    const step=remaining*(1-Math.exp(-elapsed/105));
-    if(Math.abs(remaining)<0.8||Math.abs(step)<0.25){
+    const step=remaining*(1-Math.exp(-elapsed/155));
+    if(Math.abs(remaining)<0.8||Math.abs(step)<0.2){
       window.scrollTo(0,wheelTarget);
       stopWheelMotion();
       return;
@@ -680,12 +678,17 @@ html.is-wheel-smoothing{scroll-behavior:auto!important}
   }
   document.addEventListener('wheel',event=>{
     if(motionPreference.matches||event.defaultPrevented||event.ctrlKey||event.shiftKey||
-       event.deltaMode!==0||Math.abs(event.deltaY)<50||
        Math.abs(event.deltaX)>Math.abs(event.deltaY)*0.75||
        nestedScrollerCanHandle(event))return;
+    // Firefox may report wheel distance in lines or pages; convert it before easing.
+    const multiplier=event.deltaMode===1?16:event.deltaMode===2?window.innerHeight:1;
+    const delta=event.deltaY*multiplier;
+    // Pixel-mode trackpads send many small, high-resolution events. Leave those alone.
+    // Discrete wheel mice typically send larger steps; line/page mode is discrete by definition.
+    if(event.deltaMode===0&&Math.abs(delta)<24)return;
     event.preventDefault();
     const maxScroll=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);
-    wheelTarget=Math.max(0,Math.min(maxScroll,(wheelFrame?wheelTarget:window.scrollY)+event.deltaY));
+    wheelTarget=Math.max(0,Math.min(maxScroll,(wheelFrame?wheelTarget:window.scrollY)+delta));
     if(!wheelFrame){
       document.documentElement.classList.add('is-wheel-smoothing');
       wheelLastTime=performance.now();
