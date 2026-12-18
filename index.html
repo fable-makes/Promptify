@@ -5,7 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0F0F12">
 <link rel="icon" type="image/png" href="./assets/images/logo.png">
-<meta name="description" content="Promptify refines prompts in-place across ChatGPT, Claude and Gemini, using your own API key.">
+<meta name="description" content="Refine prompts in place across ChatGPT, Claude and Gemini. Promptify is a lightweight Tampermonkey userscript powered by your own API key.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Promptify">
+<meta property="og:title" content="Promptify — Say what you mean. Get more from AI.">
+<meta property="og:description" content="A lightweight prompt editor that works where you already write. Refine in place with your own API key.">
+<meta name="twitter:card" content="summary">
 <title>Promptify — Say what you mean. Get more from AI.</title>
 <style>
 :root{color-scheme:dark;--bg:#0F0F12;--surface:#17171D;--surface2:#1C1C23;--line:rgba(255,255,255,.09);--text:#F3F3F7;--muted:#A2A2AE;--dim:#72727F;--blue:#6675E0;--blue-hi:#8793F5;--ease:cubic-bezier(.22,1,.36,1);font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -196,16 +201,244 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:2px solid #A
 .download-button:hover span{transform:translate(2px,-1px)}
 @media(max-width:900px){.details-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.detail-card:last-child{grid-column:1/-1;min-height:235px}}
 @media(max-width:680px){.details-section{padding-top:59px}.details-heading{align-items:flex-start;flex-direction:column;gap:9px}.details-grid{grid-template-columns:1fr}.detail-card,.detail-card:last-child{grid-column:auto;min-height:0}.detail-copy{min-height:0}.download-cta{align-items:flex-start;flex-direction:column;gap:22px;min-height:0;margin-top:30px;padding:31px 22px 26px}.cta-content{width:100%;gap:11px}.download-cta h2{font-size:clamp(31px,8vw,39px)}.cta-copy{font-size:12px}.cta-actions{width:100%;gap:12px}.cta-action-buttons{width:100%;flex-wrap:wrap}.download-button,.cta-github{flex:1;min-width:0}.site-footer{gap:12px}.brand-image{height:24px}}
+
+/* --------------------------------------------------------------------------
+   Promptify design refinement
+   A quieter, more consistent system for the whole page.
+   -------------------------------------------------------------------------- */
+:root{
+  --bg:#101014;--surface:#18181F;--surface-raised:#202029;
+  --text:#F3F3F7;--muted:#A7A7B3;--muted-2:#81818E;
+  --accent:#7885E8;--accent-soft:#BFC5FF;
+  --line:rgba(255,255,255,.09);--line-strong:rgba(255,255,255,.14);
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--text);font-size:15px;line-height:1.65}
+.page-shell{width:min(1180px,calc(100% - 64px))}
+:where(a,button,textarea){-webkit-tap-highlight-color:transparent}
+:where(a,button):focus-visible,textarea:focus-visible{outline:2px solid #AAB3FF;outline-offset:4px}
+.skip-link{border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.3)}
+.site-header{padding-top:25px}
+.nav-row{min-height:46px}
+.wordmark{gap:11px;font-size:16px;font-weight:690;letter-spacing:-.045em}
+.brand-image{height:27px}
+.nav-links{gap:20px;color:#B0B0BB;font-size:12px}
+.nav-links a{padding:8px 11px;border-radius:999px;transition:background .2s ease,color .2s ease}
+.nav-links a:hover{color:#fff;background:rgba(255,255,255,.055)}
+.nav-install{min-height:39px;padding-inline:17px;font-size:11px}
+.button{
+  min-height:46px;padding-inline:21px;border-radius:999px;font-size:12px;
+  font-weight:650;letter-spacing:-.005em;
+  transition:transform .22s var(--ease),background .22s ease,border-color .22s ease,box-shadow .22s ease;
+}
+.button:active{transform:translateY(0) scale(.985)}
+.button-primary{background:linear-gradient(180deg,#7D8AF0 0%,#6574DF 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 7px 20px rgba(76,88,190,.18)}
+.button-primary:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.36),0 10px 25px rgba(76,88,190,.25)}
+.button-secondary{background:rgba(255,255,255,.035);border-color:var(--line-strong);box-shadow:inset 0 1px rgba(255,255,255,.035)}
+.button-secondary:hover{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.2)}
+.hero{padding:82px 0 48px}
+.hero-dots{display:none}
+.hero-backdrop{opacity:.74}
+.hero:before{opacity:.42}
+.hero h1{max-width:900px;margin-bottom:18px;font-size:clamp(50px,6.3vw,78px);line-height:1.015;letter-spacing:-.068em;font-weight:660}
+.hero h1 span{color:#C0C5FF}
+.hero-subhead{max-width:620px;color:#B1B1BC;font-size:15.5px;line-height:1.78}
+.hero-ctas{gap:12px;margin-top:28px}
+.hero-proof{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px 23px;margin:20px auto 0;color:#9999A6;font-size:10.5px}
+.hero-proof span{display:inline-flex;align-items:center;gap:8px}
+.hero-proof span:before{content:"";width:4px;height:4px;flex:none;border-radius:50%;background:#AAB2FF;opacity:.8}
+.product-showcase{width:min(900px,100%);margin:43px auto 0}
+.product-showcase:before{opacity:.34;filter:blur(34px)}
+.app-window{overflow:hidden;border:1px solid rgba(255,255,255,.15);border-radius:19px;background:linear-gradient(155deg,rgba(31,31,39,.99),rgba(17,17,22,.99));box-shadow:0 30px 84px rgba(0,0,0,.39),inset 0 1px rgba(255,255,255,.075)}
+.app-topbar{height:49px;padding-inline:21px;font-size:10.5px}
+.app-context{gap:10px}
+.platform{padding:6px 10px;background:rgba(255,255,255,.025);font-size:9.5px}
+.app-content{padding:30px 40px 27px}
+.toolbar-zone{margin-bottom:21px}
+.prompt-toolbar{min-height:59px;gap:9px;padding:8px 10px;border-color:rgba(255,255,255,.13);border-radius:13px;background:linear-gradient(180deg,#292932,#202028);box-shadow:0 10px 28px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.08)}
+.toolbar-brand{font-size:11.5px}
+.supercharge{height:39px;border-radius:9px;font-size:11px}
+.toolbar-icon{width:34px;height:34px;border-radius:9px}
+.style-control{background:rgba(8,8,12,.35)}
+.style-option{padding:8px 10px;font-size:9.5px}
+.composer{border-color:rgba(255,255,255,.105);border-radius:13px;background:linear-gradient(180deg,#121217,#15151B)}
+.composer.is-active{border-color:rgba(145,155,246,.44);box-shadow:0 0 0 1px rgba(102,117,224,.075),0 8px 24px rgba(102,117,224,.055)}
+.composer-head{padding:14px 18px 0;font-size:9.5px}
+.prompt-input{min-height:112px;padding:14px 18px 13px;font-size:14px;line-height:1.75}
+.composer-bottom{padding:11px 15px}
+.composer-tools{font-size:10.5px}
+.preview-disclaimer{margin-top:13px;font-size:9.5px}
+.compatibility{display:flex;align-items:center;justify-content:space-between;gap:18px;max-width:900px;margin:30px auto 0;color:var(--muted-2)}
+.compatibility-platforms{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.compatibility-label{font-size:8.5px;letter-spacing:.13em;color:#888895}
+.compatibility-brand{font-size:11.5px;color:#D0D0D9}
+.compatibility-brand:after{content:none!important}
+.compatibility-brand+.compatibility-brand:before{content:"·";margin-right:16px;color:#686875}
+.compatibility-provider{color:#92929F;font-size:10px;text-align:right}
+.workflow-section{padding:86px 0 76px;border-top:1px solid rgba(255,255,255,.055);background:linear-gradient(180deg,rgba(255,255,255,.018),rgba(255,255,255,0) 65%)}
+.workflow-artwork{opacity:.28}
+.workflow-heading{margin:0 auto 31px}
+.section-kicker{margin-bottom:13px;color:#A6AEF1;font-size:9px;letter-spacing:.14em}
+.workflow-heading h2,.details-heading h2{font-size:clamp(32px,4vw,45px);font-weight:630;line-height:1.08;letter-spacing:-.06em}
+.workflow-scroll{overflow:visible;padding:0;scrollbar-width:none}
+.workflow-stage{width:100%;min-width:0;height:auto;margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:stretch}
+.workflow-wires,.wire-pulse,.port{display:none!important}
+.workflow-node{min-width:0;min-height:236px;display:flex;flex-direction:column;padding:20px 19px 18px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(180deg,rgba(31,31,39,.96),rgba(23,23,29,.98));box-shadow:inset 0 1px rgba(255,255,255,.045),0 12px 28px rgba(0,0,0,.13)}
+.node-top{margin-bottom:22px;padding-bottom:13px;border-bottom:1px solid rgba(255,255,255,.065)}
+.node-number{color:#A8A8B4;font-size:9px;letter-spacing:.12em}
+.node-icon{width:29px;height:29px;border-color:rgba(255,255,255,.1);border-radius:8px;color:#BCC2FF;background:rgba(255,255,255,.035)}
+.node-label{margin-bottom:7px;color:#AEB6F2;font-size:8.5px;letter-spacing:.12em}
+.workflow-node h3{margin:0 0 9px;font-size:15px;font-weight:650;letter-spacing:-.03em}
+.workflow-node p{min-height:66px;margin:0;color:#A4A4AF;font-size:11px;line-height:1.7}
+.node-tags{gap:6px;margin-top:auto;padding-top:14px;border-top:1px solid rgba(255,255,255,.06)}
+.node-tag{padding:4px 8px;border-color:rgba(255,255,255,.075);border-radius:5px;background:rgba(255,255,255,.035);color:#B8B8C3;font-size:9px}
+.workflow-bottom{gap:15px;margin-top:29px}
+.workflow-bottom span{color:#9696A2;font-size:11px}
+.workflow-bottom .button{min-height:40px;font-size:10.5px}
+.details-section{padding:84px 0 38px;background:var(--bg)}
+.details-artwork{opacity:.55}
+.details-heading{align-items:flex-end;gap:28px;margin-bottom:28px}
+.details-heading h2{margin:0}
+.details-heading p{max-width:270px;color:#9999A5;font-size:11.5px;line-height:1.65}
+.details-grid{gap:14px}
+.detail-card{min-height:292px;padding:21px 20px 19px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(155deg,rgba(26,26,33,.96),rgba(20,20,26,.97));box-shadow:inset 0 1px rgba(255,255,255,.04),0 12px 26px rgba(0,0,0,.12);backdrop-filter:none;-webkit-backdrop-filter:none}
+.detail-card:before{opacity:.12}
+.detail-card-top{margin-bottom:19px}
+.detail-index{color:#B2BAFF;font-size:9px}
+.detail-meta{color:#858591;font-size:8.5px;letter-spacing:.12em}
+.detail-card h3{margin-bottom:7px;font-size:15px;font-weight:650;letter-spacing:-.03em}
+.detail-copy{min-height:35px;margin-bottom:15px;color:#A5A5B0;font-size:10.5px;line-height:1.65}
+.detail-pills{gap:4px;padding:4px;margin-bottom:14px;border-color:rgba(255,255,255,.095);border-radius:9px;background:rgba(8,8,12,.4)}
+.detail-pills button{min-height:32px;padding:6px 8px;border-radius:6px;color:#A1A1AD;font-size:9.5px;transition:background .18s ease,color .18s ease,border-color .18s ease}
+.detail-pills button:hover{color:#fff;background:rgba(255,255,255,.045)}
+.detail-pills button[aria-pressed=true]{color:#E6E8FF;background:rgba(102,117,224,.2);border-color:rgba(153,164,255,.2)}
+.detail-output{min-height:101px;padding:12px 13px;border-color:rgba(255,255,255,.085);border-radius:9px;background:rgba(9,9,13,.48)}
+.detail-label{margin-bottom:7px;color:#858591;font-size:8.5px;letter-spacing:.1em}
+.detail-output p{color:#E0E0E7;font-size:10.5px;line-height:1.65}
+.detail-history-controls{gap:8px;margin-bottom:14px}
+.detail-history-controls button{height:32px;padding-inline:12px;border-radius:7px;background:rgba(255,255,255,.04);color:#D0D0D8;font-size:9.5px}
+.detail-history-controls button:hover:not(:disabled){background:rgba(255,255,255,.08)}
+.detail-version-head{margin-bottom:8px;font-size:9.5px}
+.detail-version-head strong{font-size:8.5px}
+.detail-settings{gap:11px;padding:14px 13px;border-color:rgba(255,255,255,.085);border-radius:9px;background:rgba(9,9,13,.48)}
+.detail-settings strong{font-size:9.5px}
+.detail-footnote{margin-top:11px;color:#898995;font-size:9px;line-height:1.6}
+.download-cta{min-height:270px;margin:58px 0 12px;padding:clamp(34px,5vw,58px);border:1px solid rgba(255,255,255,.1);border-radius:20px;background:#17171F;box-shadow:0 20px 55px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.045)}
+.cta-backdrop{opacity:.85}
+.download-cta:after{left:7%;right:7%;opacity:.8}
+.cta-content{max-width:565px;gap:14px}
+.download-cta h2{font-size:clamp(34px,4.25vw,49px);font-weight:640;letter-spacing:-.065em}
+.cta-copy{max-width:500px;color:#B4B4BF;font-size:12.5px;line-height:1.75}
+.cta-actions{gap:13px}
+.cta-action-buttons{gap:10px}
+.download-button{min-height:54px;min-width:190px;padding-inline:23px;font-size:12.5px}
+.cta-github{min-height:49px;font-size:11px}
+.cta-note{color:#A0A0AC;font-size:9.5px;line-height:1.5}
+.cta-note:before{width:5px;height:5px;box-shadow:none}
+.site-footer{padding:22px 0 28px;border-color:rgba(255,255,255,.085);color:#858591;font-size:10.5px}
+.footer-brand{color:#D0D0D9;font-size:11.5px}
+.footer-brand .brand-image{height:22px}
+.footer-links{gap:22px}
+.footer-links a{transition:color .18s ease}
+.footer-links a:hover{color:#fff}
+@media(max-width:1040px){
+  .workflow-stage{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+  .workflow-node{min-height:214px}
+  .workflow-node p{min-height:52px}
+}
+@media(max-width:900px){
+  .page-shell{width:min(100% - 52px,760px)}
+  .hero{padding-top:70px}
+  .app-content{padding:27px 26px 23px}
+  .compatibility{align-items:flex-start;flex-direction:column;gap:10px}
+  .compatibility-provider{padding-left:1px;text-align:left}
+  .details-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .detail-card:last-child{grid-column:1/-1;min-height:240px}
+}
+@media(max-width:680px){
+  .page-shell{width:calc(100% - 36px)}
+  .site-header{padding-top:16px}
+  .nav-row{grid-template-columns:1fr auto;row-gap:0}
+  .nav-links{grid-column:1/-1;grid-row:2;justify-content:center;gap:12px;padding-top:13px;font-size:11px}
+  .nav-links a{padding:7px 9px}
+  .nav-end{grid-column:2;grid-row:1}
+  .nav-install{min-height:35px;padding-inline:13px}
+  .hero{padding:56px 0 31px}
+  .hero h1{max-width:560px;font-size:clamp(41px,10vw,58px);letter-spacing:-.066em}
+  .hero-subhead{max-width:520px;font-size:13px;line-height:1.72}
+  .hero-ctas{gap:8px;margin-top:22px}
+  .button{min-height:42px;padding-inline:15px;font-size:11px}
+  .hero-proof{gap:8px 15px;margin-top:16px;font-size:9.5px}
+  .product-showcase{margin-top:34px}
+  .app-topbar{height:43px;padding-inline:14px}
+  .app-content{padding:20px 14px 16px}
+  .toolbar-zone{margin-bottom:15px}
+  .prompt-toolbar{width:100%;min-height:0;flex-wrap:wrap;justify-content:center;gap:5px;padding:7px}
+  .toolbar-brand{padding-right:6px;font-size:10px}
+  .toolbar-divider{height:20px}
+  .supercharge{height:35px;padding-inline:10px;font-size:10px}
+  .toolbar-icon{width:30px;height:30px}
+  .style-control{order:3;width:100%;justify-content:center;margin-top:2px}
+  .style-option{flex:1;padding:7px 5px;font-size:9px}
+  .prompt-input{min-height:120px;padding:13px;font-size:12px}
+  .composer-head{padding-inline:13px}
+  .composer-bottom{padding-inline:11px}
+  .preview-disclaimer{align-items:flex-start;flex-direction:column;gap:5px;font-size:8.5px}
+  .compatibility{margin-top:24px}
+  .compatibility-platforms{gap:12px}
+  .compatibility-label{width:100%;font-size:8px}
+  .compatibility-brand{font-size:11px}
+  .compatibility-brand+.compatibility-brand:before{margin-right:12px}
+  .compatibility-provider{font-size:9.5px}
+  .workflow-section{padding:64px 0 55px}
+  .workflow-heading{margin-bottom:22px}
+  .workflow-heading h2,.details-heading h2{font-size:clamp(30px,7.5vw,39px)}
+  .workflow-stage{grid-template-columns:1fr;gap:10px}
+  .workflow-node{min-height:0;padding:17px 17px 16px}
+  .node-top{margin-bottom:14px;padding-bottom:10px}
+  .workflow-node p{min-height:0;font-size:11px}
+  .node-tags{margin-top:14px;padding-top:11px}
+  .details-section{padding:62px 0 30px}
+  .details-heading{align-items:flex-start;flex-direction:column;gap:8px;margin-bottom:20px}
+  .details-heading p{font-size:10.5px}
+  .details-grid{grid-template-columns:1fr;gap:10px}
+  .detail-card,.detail-card:last-child{grid-column:auto;min-height:0;padding:19px 18px 17px}
+  .detail-copy{min-height:0;font-size:10.5px}
+  .detail-output{min-height:90px}
+  .download-cta{align-items:flex-start;flex-direction:column;gap:21px;min-height:0;margin:34px 0 9px;padding:29px 21px 25px;border-radius:16px}
+  .cta-content,.cta-actions{width:100%}
+  .cta-content{gap:11px}
+  .download-cta h2{font-size:clamp(31px,8vw,40px)}
+  .cta-copy{font-size:11.5px}
+  .cta-action-buttons{width:100%;flex-wrap:wrap}
+  .download-button,.cta-github{flex:1;min-width:0}
+  .site-footer{flex-wrap:wrap;gap:12px;padding:19px 0 23px}
+  .footer-links{gap:15px}
+  .footer-copy{order:3;width:100%}
+}
+@media(max-width:410px){
+  .nav-links{gap:5px}
+  .nav-links a{padding-inline:8px}
+  .hero h1{font-size:40px}
+  .hero-ctas{gap:7px}
+  .button{padding-inline:12px}
+  .app-content{padding-inline:10px}
+  .prompt-toolbar{gap:3px}
+  .toolbar-brand{font-size:9px}
+  .supercharge{padding-inline:8px}
+  .style-option{padding-inline:4px;font-size:8px}
+  .cta-action-buttons{flex-direction:column;align-items:stretch}
+  .download-button,.cta-github{width:100%;flex:none}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
 </style>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
-<svg aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden" focusable="false">
-<defs>
-  <filter id="wire-blur"><feGaussianBlur stdDeviation="3"/></filter>
-  <linearGradient id="horizon-indigo" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#323B82" stop-opacity=".02"/><stop offset=".5" stop-color="#323B82" stop-opacity=".24"/><stop offset="1" stop-color="#191C36" stop-opacity="0"/></linearGradient>
-</defs>
-</svg>
 <header class="site-header page-shell">
   <div class="nav-row">
     <a class="wordmark" href="#top" aria-label="Promptify home"><img class="brand-image" src="./assets/images/logo.png" alt="" aria-hidden="true"><span>Promptify</span></a>
@@ -217,7 +450,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:2px solid #A
     <div class="nav-end"><a class="button button-primary nav-install" href="https://raw.githubusercontent.com/fable-makes/Promptify/main/promptify.user.js" target="_blank" rel="noopener noreferrer">Install Script ↗</a></div>
   </div>
 </header>
-<main id="main">
+<main id="main" tabindex="-1">
 <section class="hero" id="top" aria-labelledby="hero-title">
   <div class="hero-dots" aria-hidden="true"></div>
   <div class="hero-backdrop" aria-hidden="true"></div>
@@ -226,8 +459,13 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:2px solid #A
     <h1 id="hero-title">Say what you mean.<br><span>Get more from AI.</span></h1>
     <p class="hero-subhead">A lightweight userscript that sharpens your prompts in-place across ChatGPT, Claude, and Gemini—using your own API key.</p>
     <div class="hero-ctas">
-      <a class="button button-primary" href="https://raw.githubusercontent.com/fable-makes/Promptify/main/promptify.user.js" target="_blank" rel="noopener noreferrer">Install Script ↗</a>
-      <a class="button button-secondary" href="https://github.com/fable-makes/Promptify" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a>
+      <a class="button button-primary" href="https://raw.githubusercontent.com/fable-makes/Promptify/main/promptify.user.js" target="_blank" rel="noopener noreferrer">Install Script <span aria-hidden="true">↗</span></a>
+      <a class="button button-secondary" href="https://github.com/fable-makes/Promptify" target="_blank" rel="noopener noreferrer">View on GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="hero-proof" aria-label="Promptify highlights">
+      <span>Edits in place</span>
+      <span>Undo and redo</span>
+      <span>Only sends when you click</span>
     </div>
     <div class="product-showcase" aria-label="Interactive Promptify interface preview">
       <div class="app-window">
@@ -267,12 +505,14 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:2px solid #A
         </div>
       </div>
     </div>
-    <div class="compatibility" aria-label="Compatibility">
-      <span class="compatibility-label">Works seamlessly inside</span>
-      <span class="compatibility-brand">ChatGPT</span>
-      <span class="compatibility-brand">Claude</span>
-      <span class="compatibility-brand">Gemini</span>
-      <span class="compatibility-brand">OpenRouter</span>
+    <div class="compatibility" aria-label="Supported chat platforms and API providers">
+      <div class="compatibility-platforms">
+        <span class="compatibility-label">Works inside</span>
+        <span class="compatibility-brand">ChatGPT</span>
+        <span class="compatibility-brand">Claude</span>
+        <span class="compatibility-brand">Gemini</span>
+      </div>
+      <span class="compatibility-provider">Bring your own OpenAI or OpenRouter API key</span>
     </div>
   </div>
 </section>
@@ -280,41 +520,27 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:2px solid #A
   <div class="workflow-artwork" aria-hidden="true"></div>
   <div class="page-shell">
     <div class="workflow-heading"><span class="section-kicker">01 / HOW IT WORKS</span><h2 id="workflow-title">From draft to refined prompt.</h2></div>
-    <div class="workflow-scroll" tabindex="0" aria-label="Scroll horizontally to view the four workflow steps">
+    <div class="workflow-scroll" role="group" aria-label="Promptify workflow, shown in four steps">
       <div class="workflow-stage" id="workflow-stage">
-        <svg class="workflow-wires" viewBox="0 0 1100 300" preserveAspectRatio="none" aria-hidden="true">
-          <path class="wire-glow" d="M220 150 C242 150 271 150 293.33 150"/>
-          <path class="wire-glow" d="M513.33 150 C535 150 564 150 586.67 150"/>
-          <path class="wire-glow" d="M806.67 150 C829 150 858 150 880 150"/>
-          <path class="wire" id="wire-1" d="M220 150 C242 150 271 150 293.33 150"/>
-          <path class="wire" id="wire-2" d="M513.33 150 C535 150 564 150 586.67 150"/>
-          <path class="wire" id="wire-3" d="M806.67 150 C829 150 858 150 880 150"/>
-          <path class="wire-highlight" d="M220 150 C242 150 271 150 293.33 150 M513.33 150 C535 150 564 150 586.67 150 M806.67 150 C829 150 858 150 880 150"/>
-        </svg>
-        <span class="wire-pulse" id="wire-pulse" aria-hidden="true"></span>
         <article class="workflow-node">
-          <span class="port port-left" aria-hidden="true"></span><span class="port port-right" aria-hidden="true"></span>
           <div class="node-top"><span class="node-number">01 / DETECT</span><span class="node-icon" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.2"/><path d="m10.2 10.2 3 3"/></svg></span></div>
           <div class="node-label">Detect</div><h3>Capture the prompt</h3>
           <p>Reads the active prompt inside ChatGPT, Claude, or Gemini.</p>
           <div class="node-tags"><span class="node-tag">Active editor</span><span class="node-tag">In-place</span></div>
         </article>
         <article class="workflow-node">
-          <span class="port port-left" aria-hidden="true"></span><span class="port port-right" aria-hidden="true"></span>
           <div class="node-top"><span class="node-number">02 / STYLE</span><span class="node-icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2 4h12M4.5 4v8M2 12h12M11.5 4v8"/><circle cx="4.5" cy="4" r="1.5"/><circle cx="11.5" cy="12" r="1.5"/></svg></span></div>
           <div class="node-label">Style</div><h3>Choose the approach</h3>
           <p>Applies the selected mode while keeping the original intent.</p>
           <div class="node-tags"><span class="node-tag">Balanced</span><span class="node-tag">Concise</span><span class="node-tag">Technical</span></div>
         </article>
         <article class="workflow-node">
-          <span class="port port-left" aria-hidden="true"></span><span class="port port-right" aria-hidden="true"></span>
           <div class="node-top"><span class="node-number">03 / BYOK API</span><span class="node-icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 1.8v8.4M4.7 7.2 8 10.5l3.3-3.3M2.2 11.5v2.2h11.6v-2.2"/></svg></span></div>
           <div class="node-label">Your API key</div><h3>Send only on click</h3>
           <p>Uses your configured OpenRouter or OpenAI endpoint when you choose to refine.</p>
           <div class="node-tags"><span class="node-tag">OpenRouter</span><span class="node-tag">OpenAI</span></div>
         </article>
         <article class="workflow-node">
-          <span class="port port-left" aria-hidden="true"></span><span class="port port-right" aria-hidden="true"></span>
           <div class="node-top"><span class="node-number">04 / REPLACE &amp; VERSION</span><span class="node-icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 5.2 8 2l5 3.2v5.6L8 14l-5-3.2zM3.2 5.2 8 8.4l4.8-3.2M8 8.4V14"/></svg></span></div>
           <div class="node-label">Replace &amp; version</div><h3>Refine in place</h3>
           <p>Replaces the prompt in the composer, with instant Undo and Redo.</p>
@@ -384,7 +610,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:2px solid #A
           <a class="button button-primary download-button" href="https://raw.githubusercontent.com/fable-makes/Promptify/main/promptify.user.js" target="_blank" rel="noopener noreferrer">Install Promptify <span aria-hidden="true">↗</span></a>
           <a class="button button-secondary cta-github" href="https://github.com/fable-makes/Promptify" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a>
         </div>
-        <span class="cta-note">Free userscript · Bring your own API key</span>
+        <span class="cta-note">Free userscript · Requires Tampermonkey · Bring your own API key</span>
       </div>
     </div>
   </div>
@@ -558,39 +784,6 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:2px solid #A
     providerEndpoint.textContent=providerEndpoints[button.dataset.detailProvider];
   });
 
-  // One light pulse traverses the three cubic-bezier wires in order.
-  const stage=document.getElementById('workflow-stage');
-  const pulse=document.getElementById('wire-pulse');
-  const paths=['wire-1','wire-2','wire-3'].map(id=>document.getElementById(id));
-  const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let visible=true,raf=0;
-  let lengths=[];
-  function measure(){lengths=paths.map(path=>path.getTotalLength());}
-  function animate(timestamp){
-    if(!visible||reduceMotion)return;
-    const cycle=timestamp%5400;
-    const segment=Math.min(2,Math.floor(cycle/1800));
-    const local=(cycle-segment*1800)/1800;
-    const path=paths[segment];
-    const point=path.getPointAtLength(lengths[segment]*local);
-    const rect=stage.getBoundingClientRect();
-    const x=point.x*(rect.width/1100);
-    const y=point.y*(rect.height/300);
-    pulse.style.transform='translate3d('+(x-4)+'px,'+(y-4)+'px,0)';
-    pulse.style.opacity=String(Math.min(1,Math.sin(local*Math.PI)*1.15));
-    raf=requestAnimationFrame(animate);
-  }
-  if(!reduceMotion&&'IntersectionObserver'in window){
-    measure();
-    const observer=new IntersectionObserver(entries=>{
-      visible=entries[0].isIntersecting;
-      if(visible&&!raf)raf=requestAnimationFrame(animate);
-      if(!visible&&raf){cancelAnimationFrame(raf);raf=0;}
-    },{threshold:.08});
-    observer.observe(stage);
-    window.addEventListener('resize',()=>{measure();if(visible&&!raf)raf=requestAnimationFrame(animate);},{passive:true});
-  }
-  window.addEventListener('pagehide',()=>{if(raf)cancelAnimationFrame(raf);});
 })();
 </script>
 </body>
